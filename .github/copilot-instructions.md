@@ -274,10 +274,14 @@ README for the full backstory.
 - **Installer disk partitioning**: disk partitioning is delegated to
   Anaconda's interactive TUI. Do not re-add `clearpart`/`autopart`
   directives to the installer kickstart. Keep bare `bootloader` (not
-  `--location=mbr`) and bare `reqpart` so UEFI still gets an ESP when
-  the user picks Standard Partition + use all free space (without
-  `reqpart`, Anaconda can omit `/boot/efi` and fail). See
-  `findings/installer-efi-separate-partition.md`.
+  `--location=mbr`) and the explicit `part /boot/efi` and `part /boot`
+  lines, upstream sizes (issue #7). Do not replace them with bare
+  `reqpart`: Anaconda maps a `reqpart`-only kickstart to custom
+  partitioning and schedules its ESP against the disks it finds at
+  kickstart time, which can be no disk at all on a blank target, so
+  the schedule the checker validates can carry no ESP. A guided TUI
+  run ignores kickstart storage lines and rebuilds from Anaconda's
+  platform requests. See `findings/installer-efi-separate-partition.md`.
 - **Plymouth on installed systems**: do not include `console=ttyS0,...`
   in the installed system's kernel cmdline for desktop use. Azure Linux
   upstream inherits serial console parameters from its cloud/datacenter
