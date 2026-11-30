@@ -13,11 +13,13 @@ QCOW2="${1:?Usage: $0 <live.qcow2> [work-dir]}"
 WORKDIR="${2:-$HOME/azl-work/qcow2-validate-$(date +%Y%m%d-%H%M%S)}"
 LOG="$WORKDIR/validate-qcow2.log"
 MOUNTPOINT="$WORKDIR/mnt"
+ESP_MOUNTPOINT="$WORKDIR/esp"
+ESP_PART=""
 NBD_DEV="/dev/nbd0"
 PASS=0
 FAIL=0
 
-mkdir -p "$WORKDIR" "$MOUNTPOINT"
+mkdir -p "$WORKDIR" "$MOUNTPOINT" "$ESP_MOUNTPOINT"
 exec > >(tee "$LOG") 2>&1
 
 pass() { echo "  PASS  $1"; (( PASS++ )) || true; }
@@ -60,6 +62,7 @@ check_absent() {
 cleanup() {
     echo ""
     echo "--- Cleanup ---"
+    sudo umount "$ESP_MOUNTPOINT" 2>/dev/null || true
     sudo umount "$MOUNTPOINT" 2>/dev/null || true
     sudo qemu-nbd --disconnect "$NBD_DEV" 2>/dev/null || true
     echo "  Done."
@@ -97,14 +100,24 @@ if [ -z "$PARTS" ]; then
     echo "  No partition table — trying $NBD_DEV directly"
 else
     # Skip EFI/vfat partitions (nbd0p1 is typically EFI System Partition).
-    # The root partition is the first non-vfat partition with a supported fs.
+    # The root partition is the first non-vfat partition with a supported
+    # fs. Scan every partition: the ESP can sit after the root partition,
+    # so breaking out of the loop at the root partition would leave
+    # ESP_PART empty and Step 6 would report no ESP without checking it.
     ROOT_PART=""
     for PART in $PARTS; do
         PTYPE=$(sudo blkid -o value -s TYPE "$PART" 2>/dev/null || true)
+        if [ "$PTYPE" = "vfat" ] && [ -z "$ESP_PART" ]; then
+            ESP_PART="$PART"
+            echo "  ESP partition: $ESP_PART"
+        fi
         if [ "$PTYPE" != "vfat" ] && [ -n "$PTYPE" ]; then
-            ROOT_PART="$PART"
-            echo "  Using root partition: $ROOT_PART (type: $PTYPE)"
-            break
+            if [ -z "$ROOT_PART" ]; then
+                ROOT_PART="$PART"
+                echo "  Using root partition: $ROOT_PART (type: $PTYPE)"
+            else
+                echo "  Skipping $PART (type: $PTYPE): root is $ROOT_PART"
+            fi
         else
             echo "  Skipping $PART (type: ${PTYPE:-unknown})"
         fi
@@ -255,4 +268,30 @@ if [ -n "$ISO_PKG_LIST" ]; then
 else
     echo "  No live ISO package list found nearby — skipping cross-check"
     echo "  (Run from alongside the live validation workdir, or pass explicit path)"
+fi
+
+# ------------------------------------------------------------------
+# Step 6: ESP shim/grub pairing (issue #47)
+# ------------------------------------------------------------------
+# The root scan above skips the vfat ESP. Mount it on it's own and
+# check the invariant the Hyper-V failure turned on: every ESP
+# directory that holds a shim or a BOOT*.CSV also holds the grub that
+# shim loads. A QEMU boot with NVRAM entries left over from an
+# earlier run does not catch a missing grub; this check does.
+echo ""
+echo "--- Step 6: ESP shim/grub checks ---"
+if [ -n "$ESP_PART" ]; then
+    if sudo mount -o ro "$ESP_PART" "$ESP_MOUNTPOINT" 2>/dev/null; then
+        pass "ESP mounted ($ESP_PART)"
+        SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+        if "$SCRIPT_DIR/check-esp-shim-grub.sh" "$ESP_MOUNTPOINT"; then
+            pass "ESP: every shim has it's grub (check-esp-shim-grub.sh)"
+        else
+            fail "ESP: a shim is missing it's grub (check-esp-shim-grub.sh)"
+        fi
+    else
+        fail "ESP partition $ESP_PART could not be mounted"
+    fi
+else
+    fail "No vfat ESP partition found in the image"
 fi
