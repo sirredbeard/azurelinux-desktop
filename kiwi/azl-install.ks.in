@@ -14,13 +14,19 @@
 # findings/gh-actions-installer-iso-build.md for the real incident this
 # comment is guarding against).
 # Differences from upstream, all deliberate:
-#   - no clearpart/autopart/part. Anaconda's interactive TUI handles disk
+#   - no clearpart/autopart. Anaconda's interactive TUI handles disk
 #     selection, partitioning scheme (standard/LVM), and optional LUKS.
 #     That avoids silently wiping the wrong disk on multi-disk desktops.
-#   - bare `reqpart` only: schedules platform-required partitions (ESP on
-#     UEFI, biosboot on BIOS) so interactive Standard Partition + use all
-#     free space still gets /boot/efi. Without it Anaconda can omit the
-#     ESP and fail with STORAGE_MUST_NOT_BE_ON_ROOT. See
+#   - explicit `part /boot/efi` and `part /boot`, upstream sizes, and no
+#     `reqpart`. Bare `reqpart` alone did not fix GNOME Boxes (issue #7).
+#     Anaconda treats a reqpart-only kickstart as custom partitioning
+#     and schedules its ESP against the disks it finds at kickstart
+#     time, which can be no disk at all on a blank target. The part
+#     lines put both mountpoints in the kickstart schedule at the
+#     sizes azurelinux.conf requires, and that schedule is what the
+#     storage checker validates. A guided run in the TUI ignores
+#     these lines and rebuilds from Anaconda's platform requests,
+#     which carry their own ESP. See
 #     findings/installer-efi-separate-partition.md.
 #   - a third %post --nochroot block staging this project's own
 #     branding/tooling extras (Copilot, microsoft/edit, Flathub,
@@ -46,9 +52,11 @@ network --hostname=azurelinux-desktop
 services --enabled=sshd,systemd-resolved,gdm,NetworkManager
 
 bootloader
-# Platform-required partitions only (UEFI ESP / BIOS biosboot). Do not add
-# clearpart or autopart here — disk pick stays interactive.
-reqpart
+# Explicit ESP and /boot, upstream sizes. Do not replace these with bare
+# reqpart, and do not add clearpart or autopart here. Disk pick and the
+# root layout stay interactive in the TUI. See issue #7.
+part /boot/efi --fstype=efi --size=600
+part /boot --fstype=ext4 --size=1024
 
 rootpw --lock
 

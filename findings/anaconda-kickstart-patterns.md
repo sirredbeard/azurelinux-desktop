@@ -78,11 +78,18 @@ staging block.
   (2026-07-23).
 * Use bare `bootloader` (not `--location=mbr`). Firmware-agnostic; the
   project targets UEFI/GPT only.
-* Installer kickstart **does** ship bare `reqpart` after `bootloader`
-  (2026-08-07). That only schedules platform-required partitions (ESP
-  on UEFI). Without it, interactive Standard Partition + use all free
-  space can omit `/boot/efi` and fail
-  `STORAGE_MUST_NOT_BE_ON_ROOT`. See
+* Installer kickstart ships explicit `part /boot/efi` and `part /boot`
+  after `bootloader` (2026-11-30, issue #7), upstream sizes. It used to
+  ship bare `reqpart` (2026-08-07). That did not fix GNOME Boxes:
+  Anaconda maps a `reqpart`-only kickstart to custom partitioning and
+  schedules its ESP against the disks it finds at kickstart time,
+  which can be no disk at all on a blank target. The part lines put
+  both mountpoints in the kickstart schedule at the sizes the product
+  requires, and that schedule is what the storage checker validates.
+  A guided TUI run ignores kickstart storage lines and rebuilds from
+  Anaconda's platform requests, which carry their own ESP.
+  `kiwi/azurelinux.conf` also sets `disk_label_type = gpt`, since
+  X86EFI stage1 requires GPT. See
   `installer-efi-separate-partition.md`. Still no `clearpart`/`autopart`.
 * The `[!] Installation Destination (Kickstart insufficient)` warning
   in Anaconda TUI is correct and expected after removing

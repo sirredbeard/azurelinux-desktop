@@ -7,6 +7,15 @@
 #     - only the virtio test disk
 #     - clearpart + standard autopart (/, ESP on UEFI)
 #     - reboot when Anaconda finishes
+#   The renderer strips the product kickstart's own storage commands
+#   (part, reqpart, logvol, volgroup, raid, btrfs, autopart, mount)
+#   before adding the block above: part and reqpart conflict with
+#   autopart under pykickstart, so a rendered file that kept them
+#   would not parse as the automatic layout it claims to test. The
+#   rendered file therefore proves the automatic (guided) layout
+#   only. It says nothing about the product kickstart's own storage
+#   lines. The rendered file is checked with ksvalidator when it is
+#   on the host (see Needs).
 #   Kickstart is delivered on a small labeled FAT virtio disk
 #   (inst.ks=hd:LABEL=AZLKS:/ks.cfg). No host HTTP — guest net is flaky
 #   early in installer initrd.
@@ -19,6 +28,8 @@
 #   AZL_SSH_PORT                   host SSH forward (default 2222)
 #   AZL_QEMU_WORKDIR               default ~/azl-work
 # Needs: qemu-kvm, OVMF, 7z, openssl, mkfs.vfat, mcopy, ssh; sshpass recommended
+#   ksvalidator (pykickstart) recommended: when present, the rendered
+#   test kickstart must pass it before the install runs.
 # CI: No.
 
 set -euo pipefail
@@ -133,8 +144,18 @@ account_block = [
     ),
 ]
 
+storage_commands = {
+    "part", "reqpart", "logvol", "volgroup", "raid", "btrfs",
+    "autopart", "mount",
+}
+stripped_storage = 0
+
 for line in lines:
     stripped = line.strip()
+    if stripped and not stripped.startswith("#"):
+        if stripped.split(None, 1)[0] in storage_commands:
+            stripped_storage += 1
+            continue
     if stripped.startswith("rootpw"):
         if not skip_rootpw:
             out_lines.extend(account_block)
@@ -174,7 +195,8 @@ if not any(l.strip().startswith("reboot") for l in out_lines):
     out_lines = final
 
 Path(out).write_text("\n".join(out_lines) + "\n")
-print(f"wrote {out} ({len(out_lines)} lines), disk={disk}, user={user}")
+print(f"wrote {out} ({len(out_lines)} lines), disk={disk}, user={user}, "
+      f"stripped {stripped_storage} product storage commands")
 PY
 
 for need in \
@@ -188,6 +210,22 @@ for need in \
   grep -qF "$need" "$KS" || { echo "error: kickstart missing: $need" >&2; exit 1; }
 done
 grep -qE "user --name=.*--iscrypted" "$KS" || { echo "error: user line incomplete" >&2; exit 1; }
+if grep -qE '^(part|reqpart|logvol|volgroup|raid|btrfs|mount)[[:space:]]' "$KS"; then
+  echo "error: rendered kickstart still carries product storage commands" >&2
+  exit 1
+fi
+autopart_count="$(grep -c '^autopart[[:space:]]' "$KS" || true)"
+if [[ "$autopart_count" -ne 1 ]]; then
+  echo "error: rendered kickstart must carry exactly one autopart line (the test overlay's own)" >&2
+  exit 1
+fi
+if command -v ksvalidator >/dev/null 2>&1; then
+  ksvalidator -v RHEL9 "$KS" >/dev/null \
+    || { echo "error: rendered kickstart failed ksvalidator (RHEL9)" >&2; exit 1; }
+  echo "Rendered kickstart passes ksvalidator (RHEL9)."
+else
+  echo "warning: ksvalidator not found; rendered kickstart not validated" >&2
+fi
 
 # Short 8.3 name on FAT so Anaconda does not depend on long-name support.
 # mdir prints "ks       cfg", not "ks.cfg" — trust mcopy exit status.
