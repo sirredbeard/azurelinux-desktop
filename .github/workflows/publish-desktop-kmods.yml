@@ -144,6 +144,14 @@ jobs:
             && ! grep -Fxq "azurelinux-desktop-storage-kmod-${krel}.rpm" /tmp/manifest.txt; then
             missing=1
           fi
+          # Retired families (issue #14): a set published before the
+          # retirement still carries the typec RPM, and presence alone
+          # would call that set complete forever. Count it as
+          # incomplete so the rebuild runs and the merge step drops
+          # the retired RPM for this kernel.
+          if grep -Fxq "azurelinux-desktop-typec-kmod-${krel}.rpm" /tmp/manifest.txt; then
+            missing=1
+          fi
 
           # No push trigger. Schedule/release rebuild only when the set is
           # incomplete. Manual/reusable honor republish or prune_old
