@@ -803,6 +803,11 @@ jobs:
 
       - name: Compare tracked debs against the published repo
         id: detect
+        env:
+          # The Dragonwing firmware repack stays out of the published
+          # repo until its redistribution terms are decided (issue #43).
+          # Setting this repository variable to "true" turns it on.
+          DRAGONWING_FIRMWARE_REPACK: ${{ vars.DRAGONWING_FIRMWARE_REPACK }}
         run: |
           set -euo pipefail
           curl --fail --location --retry 5 --retry-delay 3 \
@@ -832,6 +837,7 @@ jobs:
               "qcom-libdmabufheap": ("dragonwing", "https://ppa.launchpadcontent.net/ubuntu-qcom-iot/qcom-ppa/ubuntu/", "qcom-libdmabufheap", "aarch64"),
               "alsa-conf-qcom":     ("dragonwing", "https://ppa.launchpadcontent.net/ubuntu-qcom-iot/qcom-ppa/ubuntu/", "alsa-conf-qcom", "noarch"),
               "qrtr-tools":         ("noble", "http://ports.ubuntu.com/ubuntu-ports/", "qrtr-tools", "aarch64"),
+              "linux-firmware-dragonwing": ("dragonwing", "https://ppa.launchpadcontent.net/ubuntu-qcom-iot/qcom-ppa/ubuntu/", "linux-firmware-dragonwing", "noarch"),
           }
           def parse_index(path):
               pkgs = {}
@@ -867,6 +873,9 @@ jobs:
               return hashlib.sha256(data).hexdigest()[:16]
           out = []
           for deb, (idx, base, rpm_name, arch) in TRACKED.items():
+              if rpm_name == "linux-firmware-dragonwing" and os.environ.get("DRAGONWING_FIRMWARE_REPACK") != "true":
+                  print("gated: linux-firmware-dragonwing (redistribution undecided, issue #43)")
+                  continue
               rec = parse_index(f"idx/{idx}.txt")[deb]
               deb_version = rec["Version"]
               # RPM version: the deb version up to '+' or '-'.
@@ -993,22 +1002,29 @@ jobs:
             while IFS= read -r rpm; do
               [ -n "$rpm" ] || continue
               case "$rpm" in
-                azurelinux-desktop-*-kmod-*|azurelinux-desktop-policy-*|qcom-fastrpc-*|qcom-libdmabufheap-*|qrtr-tools-*|alsa-conf-qcom-*) ;;
+                azurelinux-desktop-*-kmod-*|azurelinux-desktop-policy-*|qcom-fastrpc-*|qcom-libdmabufheap-*|qrtr-tools-*|alsa-conf-qcom-*|linux-firmware-dragonwing-*) ;;
                 *) continue ;;
               esac
               # Optional: drop every RPM that is not for this kernel release.
               # Default keeps older kernel sets so stale installs still resolve.
               if [[ "${PRUNE_OLD}" == "true" ]]; then
-                keep=0
-                for k in "${KRELS[@]}"; do
-                  case "$rpm" in
-                    *"-${k}.rpm") keep=1 ;;
-                  esac
-                done
-                if [[ "$keep" -ne 1 ]]; then
-                  echo "prune: skip prior $rpm"
-                  continue
-                fi
+                # Pruning drops RPMs for other kernel releases. The
+                # repacks are not kernel releases, so the keep test
+                # only applies to the azurelinux-desktop packages.
+                case "$rpm" in
+                  azurelinux-desktop-*)
+                    keep=0
+                    for k in "${KRELS[@]}"; do
+                      case "$rpm" in
+                        *"-${k}.rpm") keep=1 ;;
+                      esac
+                    done
+                    if [[ "$keep" -ne 1 ]]; then
+                      echo "prune: skip prior $rpm"
+                      continue
+                    fi
+                    ;;
+                esac
               fi
               # Prefer this run's RPM; keep prior siblings for the same kernel
               # when a family failed this time so the repo stays useful.
@@ -1045,7 +1061,7 @@ jobs:
               fi
               # Repacks: when this run ships any build of a tracked
               # name, the prior build of that name is superseded.
-              for rp in qcom-fastrpc qcom-libdmabufheap qrtr-tools alsa-conf-qcom; do
+              for rp in qcom-fastrpc qcom-libdmabufheap qrtr-tools alsa-conf-qcom linux-firmware-dragonwing; do
                 if [[ "$rpm" == "${rp}-"* ]] \
                    && compgen -G "kmod-output/${rp}-*.rpm" > /dev/null; then
                   continue 2
