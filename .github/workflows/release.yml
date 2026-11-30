@@ -378,6 +378,7 @@ jobs:
     permissions:
       contents: read
       packages: write
+      issues: write
     with:
       targets: ${{ needs.plan.outputs.tool_targets }}
       force: false
@@ -395,6 +396,7 @@ jobs:
     permissions:
       contents: read
       packages: write
+      issues: write
     with:
       targets: canary
       force: false
