@@ -102,6 +102,17 @@
     Each file is downloaded, reassembled, and verified the same way
     the ISOs are. Not valid with any other image switch.
 
+    WARNING: the Ventuno Q flashable set is a preview. It has not
+    completed QA. Flashing it can brick your Ventuno Q. Use at your
+    own risk. Because of that, this switch stops and asks you to
+    confirm before it downloads anything; -AcceptPreviewRisk skips
+    the prompt for scripted use.
+
+.PARAMETER AcceptPreviewRisk
+    Skip the -Flashable preview warning prompt. Only valid with
+    -Flashable. Passing it is the same as answering YES at the
+    prompt: you have read the warning above and accept the risk.
+
 .PARAMETER OutputDirectory
     Where to download parts and write the reassembled file. Defaults to
     the current directory.
@@ -132,6 +143,7 @@ param(
     [switch]$VirtualBox,
     [switch]$VMWare,
     [switch]$Flashable,
+    [switch]$AcceptPreviewRisk,
     [Alias("OutDir")]
     [string]$OutputDirectory = ".",
     [switch]$KeepParts
@@ -155,6 +167,27 @@ if ($Live -and $Install) {
 }
 if ($Flashable -and ($Live -or $Install -or $Kvm -or $Hyperv -or $VirtualBox -or $VMWare)) {
     throw "-Flashable can't be combined with -Live, -Install/-Installer, -Kvm, -Hyperv, -VirtualBox, or -VMWare - the flashable set is its own download."
+}
+if ($AcceptPreviewRisk -and -not $Flashable) {
+    throw "-AcceptPreviewRisk is only valid with -Flashable."
+}
+
+# The flashable set is a preview and flashing it is the one download
+# here that can brick hardware, so it does not start on a bare flag:
+# print the warning and make the user say yes before the release
+# lookup below downloads a single byte. -AcceptPreviewRisk is the
+# scripted equivalent of that yes.
+if ($Flashable) {
+    Write-Host ""
+    Write-Host "WARNING: the Ventuno Q flashable set is a preview. It has not completed QA." -ForegroundColor Red
+    Write-Host "Flashing it can brick your Ventuno Q. Use at your own risk." -ForegroundColor Red
+    Write-Host ""
+    if (-not $AcceptPreviewRisk) {
+        $answer = Read-Host "Type YES to download the flashable set anyway"
+        if ($answer -ne "YES") {
+            throw "Flashable download cancelled. Nothing was downloaded."
+        }
+    }
 }
 
 $useAria2 = [bool](Get-Command aria2c -ErrorAction SilentlyContinue)

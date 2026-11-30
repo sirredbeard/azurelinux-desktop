@@ -24,6 +24,16 @@ on:
         required: false
         type: string
         default: ""
+  # release.yml calls this when the Ventuno Q flashable set is in
+  # scope, so the flash assembly always has a fresh source build from
+  # the same release run instead of depending on a recent hand
+  # dispatch whose artifacts (3-day retention) may have expired.
+  workflow_call:
+    inputs:
+      release_tag:
+        required: false
+        type: string
+        default: ""
 
 permissions:
   # write: gh release upload when release_tag is set
