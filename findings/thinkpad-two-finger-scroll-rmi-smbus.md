@@ -2,8 +2,9 @@
 
 **Status:** Diagnosed and proven on bare metal. Product fix is in
 `scripts/build-desktop-kmods.sh` (psmouse stage ships `rmi_core` +
-`rmi_smbus` with `psmouse`). Needs kmod republish and an image rebuild
-before installs get it for free. Tracks GitHub issue #8.
+`rmi_smbus` with `psmouse`). Tracks GitHub issue #8. The fix shipped
+but regressed at boot through the initramfs; see the regression
+section at the end. Regression tracks GitHub issue #63.
 
 ## What we saw
 
@@ -124,3 +125,46 @@ missing, do not force InterTouch.
 * Long term: ask AZL for in-tree `CONFIG_INPUT_MOUSE` + `CONFIG_RMI4_*`
 * Other Lenovo PNP ids that advertise InterTouch but sit off the
   allowlist are covered by `synaptics_intertouch=1` once RMI ships
+
+## Regression: the handoff never happens at boot (Nov 30, 2026)
+
+Issue #63. The #8 fix shipped. The current psmouse kmod RPM carries
+psmouse.ko (with the LEN007f allowlist add), rmi_core.ko, rmi_smbus.ko,
+i2c-piix4.ko, i2c-smbus.ko, the modules-load.d and modprobe.d confs,
+and the dracut conf. All of it is present in the 2026.11.30 live ISO,
+verified by extraction: the files, the conf contents, the modules.dep
+entries, and LEN007f in the shipped psmouse.ko strings. Two-finger
+scroll still does not work after a normal boot.
+
+The gap is the initramfs. The dracut conf added only psmouse
+(add_drivers), on the assumption that RMI could load later from the
+rootfs. It cannot. The InterTouch handoff happens once, when psmouse
+probes the pad:
+
+* dracut pulls psmouse, rmi_core and rmi_smbus into the initramfs
+  (the RMI pair rides in on the softdep), but no SMBus adapter
+  driver: i2c-i801 is not in the initramfs, and neither are
+  i2c-piix4/i2c-smbus.
+* The initramfs also has neither the modprobe.d conf (the
+  synaptics_intertouch=1 option) nor the modules-load.d conf.
+* psmouse probes early, tries to set up SMBus access, finds no
+  adapter registered, and gives up on the handoff (upstream reports
+  of this failure mode show "SMbus companion is not ready yet"). The
+  pad registers as a plain PS/2 device.
+* After switch-root, modules-load.d loads rmi_core and rmi_smbus,
+  but psmouse is already loaded and never reprobes. Nothing retries
+  the handoff. The pad stays a relative PS/2 mouse for the whole
+  session, and libinput offers button scrolling only.
+
+The bare-metal proof above loaded the modules by hand on a running
+system, in order, with the adapter already up. That path works. The
+boot path never reproduced those conditions.
+
+Fix: for the RMI build, the psmouse dracut conf now ships the full
+chain (add_drivers: psmouse rmi_core rmi_smbus i2c-i801 i2c-piix4
+i2c-smbus) and pulls the RPM's own modprobe.d and modules-load.d
+confs into the initramfs with install_items, so the early probe sees
+the same configuration as the rootfs probe. The kmod %post already
+regenerates the initramfs on installed systems, so a republish plus
+a dnf upgrade carries the fix to installs; images pick it up on the
+next build.

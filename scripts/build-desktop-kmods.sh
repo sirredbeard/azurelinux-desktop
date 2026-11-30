@@ -2438,10 +2438,6 @@ ${PSMOUSE_DESC}
         INSTALL_SECTION+="$(ko_install_line i2c-smbus.ko)"$'\n'
         INSTALL_SECTION+="$(ko_install_line i2c-piix4.ko)"$'\n'
     fi
-    # Initramfs: psmouse is enough for early PS/2; RMI loads from rootfs.
-    INSTALL_SECTION+="install -Dpm 0644 /dev/stdin %{buildroot}%{_sysconfdir}/dracut.conf.d/90-azurelinux-desktop-psmouse.conf <<'DRACUT'
-add_drivers+=\" psmouse \"
-DRACUT"$'\n'
     # Load the SMBus adapter, then RMI, then psmouse, so the handoff can
     # bind immediately: i2c-piix4 must register the bus before rmi_smbus
     # can claim the rmi4_smbus device psmouse creates.
@@ -2460,7 +2456,26 @@ ML"$'\n'
 options psmouse synaptics_intertouch=1
 softdep psmouse pre: rmi_core rmi_smbus
 MP"$'\n'
+        # Initramfs: the whole InterTouch chain has to be in the
+        # initramfs, confs included. psmouse loads early there, and the
+        # SMBus handoff happens once, at psmouse probe time. If no SMBus
+        # adapter is registered yet, the probe logs "SMbus companion is
+        # not ready yet" and the pad stays in PS/2 mode for the whole
+        # boot: the rootfs modules-load.d pass loads rmi_core/rmi_smbus
+        # afterwards, but psmouse is already loaded and never reprobes.
+        # Ship the adapter drivers and pull the modprobe/modules-load
+        # confs into the initramfs so the early probe can complete the
+        # handoff. See findings/thinkpad-two-finger-scroll-rmi-smbus.md.
+        INSTALL_SECTION+="install -Dpm 0644 /dev/stdin %{buildroot}%{_sysconfdir}/dracut.conf.d/90-azurelinux-desktop-psmouse.conf <<'DRACUT'
+add_drivers+=\" psmouse rmi_core rmi_smbus i2c-i801 i2c-piix4 i2c-smbus \"
+install_items+=\" /etc/modprobe.d/azurelinux-desktop-psmouse.conf /etc/modules-load.d/azurelinux-desktop-psmouse.conf \"
+DRACUT"$'\n'
     else
+        # Initramfs: psmouse alone, for early PS/2 input. No RMI build,
+        # so no handoff to complete early.
+        INSTALL_SECTION+="install -Dpm 0644 /dev/stdin %{buildroot}%{_sysconfdir}/dracut.conf.d/90-azurelinux-desktop-psmouse.conf <<'DRACUT'
+add_drivers+=\" psmouse \"
+DRACUT"$'\n'
         INSTALL_SECTION+="install -Dpm 0644 /dev/stdin %{buildroot}%{_sysconfdir}/modules-load.d/azurelinux-desktop-psmouse.conf <<'ML'
 psmouse
 ML"$'\n'
