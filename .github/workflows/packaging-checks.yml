@@ -1,14 +1,18 @@
-name: check-consistency
+name: Packaging Checks
 
-# Guards the two hand-synced duplications this repo depends on:
+# Guards the hand-synced duplications this repo depends on:
 # the Fedora excludes claw-back list (four copies, checked by
-# scripts/check-fedora-excludes-consistency.sh) and the GitHub
+# scripts/check-fedora-excludes-consistency.sh), the GitHub
 # Copilot GUI install in the two kickstarts (same rpm line and
-# assertion in the live kickstart and the kiwi install template).
-# Drift in either one reproduces a shipped defect: a split
-# version-locked family deadlocks dnf upgrade, and a lost
+# assertion in the live kickstart and the kiwi install template),
+# and the desktop kmod family lists (build script stages, publish
+# workflow matrix and validation set, and the conf-only sets,
+# checked by scripts/check-kmod-family-consistency.sh).
+# Drift in any one reproduces a shipped defect: a split
+# version-locked family deadlocks dnf upgrade, a lost
 # --nosignature or a softened assertion ships an image with no
-# Copilot GUI and a green build.
+# Copilot GUI and a green build, and a kmod family the build
+# script treats as conf-only fails the publish validation.
 
 on:
   pull_request:
@@ -17,14 +21,20 @@ on:
       - 'kiwi/**'
       - 'assets/yum.repos.d/**'
       - 'scripts/check-fedora-excludes-consistency.sh'
-      - '.github/workflows/check-consistency.yml'
+      - 'scripts/build-desktop-kmods.sh'
+      - 'scripts/check-kmod-family-consistency.sh'
+      - '.github/workflows/publish-desktop-kmods.yml'
+      - '.github/workflows/packaging-checks.yml'
   push:
     paths:
       - 'kickstart/**'
       - 'kiwi/**'
       - 'assets/yum.repos.d/**'
       - 'scripts/check-fedora-excludes-consistency.sh'
-      - '.github/workflows/check-consistency.yml'
+      - 'scripts/build-desktop-kmods.sh'
+      - 'scripts/check-kmod-family-consistency.sh'
+      - '.github/workflows/publish-desktop-kmods.yml'
+      - '.github/workflows/packaging-checks.yml'
   workflow_dispatch:
 
 jobs:
@@ -34,6 +44,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Fedora excludes lists stay in sync
         run: ./scripts/check-fedora-excludes-consistency.sh
+      - name: Kmod family lists stay in sync
+        run: ./scripts/check-kmod-family-consistency.sh
       - name: Copilot GUI install stays in both kickstarts
         run: |
           for f in kickstart/azurelinux-desktop-live.ks kiwi/azl-install.ks.in; do

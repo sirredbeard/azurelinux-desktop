@@ -11,7 +11,7 @@
 #   findings/dnf-update-devel-libblkid-libmount.md).
 # Usage:   ./scripts/check-fedora-excludes-consistency.sh
 # Needs:   bash, grep, sed, sort, tr, awk, diff
-# CI:      Runs in the check-consistency workflow on kickstart, kiwi,
+# CI:      Runs in the Packaging Checks workflow on kickstart, kiwi,
 #          and repo asset changes. Also run it from local preflight
 #          before pushing repo/kickstart changes.
 
