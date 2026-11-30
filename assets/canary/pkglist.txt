@@ -9,6 +9,7 @@ dconf
 gsettings-desktop-schemas
 gnome-backgrounds
 gnome-terminal
+aria2
 curl
 tar
 flatpak

@@ -69,6 +69,9 @@ INSTALL_PKGS=(
     chrony
     cryptsetup
     firewalld
+    # aria2c parallel downloader; Get-AzureLinuxDesktop.ps1 and the
+    # findings use it for ISO and artifact downloads.
+    aria2
     iproute
     NetworkManager
     # NetworkManager-wifi/wpa_supplicant: same "no CI build-time

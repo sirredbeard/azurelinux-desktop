@@ -160,6 +160,9 @@ audit
 chrony
 cryptsetup
 firewalld
+# aria2c parallel downloader; Get-AzureLinuxDesktop.ps1 and the
+# findings use it for ISO and artifact downloads.
+aria2
 
 # xfsprogs and cloud-utils-growpart aren't needed by the live ISO at all
 # (its root is a read-only squashfs, nothing to grow), but they cost
