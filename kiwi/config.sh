@@ -657,6 +657,66 @@ fi
 systemctl disable systemd-networkd-wait-online.service 2>/dev/null || true
 systemctl disable systemd-networkd.service 2>/dev/null || true
 
+#----------------------------------------------------------------------
+# Offline payload lives on the ISO, not in the squashfs (issue #18).
+#
+# The workflow's prepare/create split moves /opt/azl-offline-repo and
+# /opt/azl-offline-extras out of this root tree after config.sh runs
+# and onto the ISO itself through KIWI's config-cdroot.tar mechanism,
+# as azl-offline-repo/ and azl-offline-extras/ at the media root. That
+# is the layout every other distro uses (Ubuntu carries pool/ on the
+# media, Fedora's installer ISOs carry Packages/ on the media): the
+# squashfs then holds only this install environment and stays well
+# under the 4 GiB FAT32 file limit, so Rufus can offer ISO/File copy
+# mode instead of forcing DD. At boot the unit below links the media
+# copies back into the /opt paths the kickstart has always used, so
+# azl-install.ks.in and it's %post blocks do not change. If a payload
+# directory already has real content in /opt (a root tree built
+# without the split), the link step leaves it alone.
+#----------------------------------------------------------------------
+install -d -m 0755 /usr/local/bin /etc/systemd/system
+cat > /usr/local/bin/azl-offline-media-link.sh <<'EOF'
+#!/bin/bash
+# Link the offline payload from the install media into /opt.
+# dracut's dmsquash-live mounts the media (ISO or the USB Rufus wrote
+# from it, either filesystem) at /run/initramfs/live; Anaconda mounts
+# the same media at /run/install/repo. Check both, link the first
+# copy that is really there, and leave any real /opt content alone.
+set -u
+for media in /run/initramfs/live /run/install/repo; do
+    [ -d "$media/azl-offline-repo/repodata" ] || continue
+    for name in azl-offline-repo azl-offline-extras; do
+        [ -d "$media/$name" ] || continue
+        case "$name" in
+            azl-offline-repo)   marker="repodata" ;;
+            azl-offline-extras) marker="github-copilot.rpm" ;;
+        esac
+        [ -e "/opt/$name/$marker" ] && continue
+        rm -rf "/opt/$name"
+        ln -s "$media/$name" "/opt/$name"
+        echo "azl-offline-media-link: /opt/$name -> $media/$name"
+    done
+    break
+done
+exit 0
+EOF
+chmod 0755 /usr/local/bin/azl-offline-media-link.sh
+cat > /etc/systemd/system/azl-offline-media.service <<'EOF'
+[Unit]
+Description=Link offline payload from install media into /opt
+After=local-fs.target
+Before=getty@tty1.service serial-getty@ttyS0.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/azl-offline-media-link.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
+EOF
+systemctl enable azl-offline-media.service 2>/dev/null || true
+
 # First-boot prepare override for the installed target tree. Also staged
 # by azl-install.ks.in; keep both paths so offline media and %post agree.
 if [ -f /opt/azl-desktop-assets/polkit-1/rules.d/10-azurelinux-desktop-flatpak.rules ]; then

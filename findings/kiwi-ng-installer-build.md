@@ -178,6 +178,82 @@ diagnostic in the Actions log instead of only KIWI's generic
 * Image Customizer for disk images: needs `losetup -P`, confirmed broken
   on GitHub-hosted runners. Microsoft's own upstream CI uses self-hosted
   runners for this reason.
+* syslinux `isohybrid --uefi` as a post-processing step (issue #18):
+  it exits 1 on this ISO, "boot loader does not have an isolinux.bin
+  hybrid signature". It only accepts an ISOLINUX El Torito loader;
+  this ISO boots with GRUB2. Verified against the 2026.11.30
+  installer ISO.
+
+## Rufus and the hybrid MBR (issue #18)
+
+The 2026.11.30 installer ISO's system area, read byte for byte:
+MBR holds one protective entry (type 0xee, boot flag clear) and
+nothing else. GPT holds `ISO9660` (starts at sector 64) and the
+appended 31 MiB ESP. El Torito holds the GRUB2 loader and the UEFI
+entry. So the image is a GPT hybrid for `dd`, but no MBR reader
+(fdisk, Rufus) sees a bootable partition.
+
+Fix: `gpt_hybrid_mbr="true"` on the `<type>` element. KIWI passes
+`mbr_force_bootable=on` to xorriso (Fedora 45 ships KIWI 11.1.1;
+the xorriso ISO path has honored the attribute since 10.2.6), and
+the MBR gains a bootable entry (status 0x80, type 0x00) next to
+the protective one. The GPT layout, the appended ESP and the
+El Torito entries are unchanged in a local xorriso A/B build.
+`scripts/check-iso-hybrid.sh` gates this in CI next to
+`check-iso-esp.sh`.
+
+That was only the first of two Rufus blockers. Rufus also enforces
+DD mode when an ISO has a file over 4 GiB and its EFI GRUB cannot
+read NTFS or exFAT: `LiveOS/squashfs.img` was 5,246,967,808 bytes,
+and the shipped `grubx64.efi` lists fat, iso9660, ext2, xfs, f2fs
+and hfsplus, no NTFS, no exFAT. A file that size cannot go on the
+FAT32 stick ISO mode writes, and the NTFS fallback needs a GRUB
+that can read NTFS.
+
+The second blocker is not a compression problem. KIWI already
+builds the squashfs with xz (`-comp xz -Xbcj x86 -b 1M` is the
+KIWI default when `squashfscompression` is unset; lorax and
+mkarchiso default to the same). The squashfs was big because of
+what is in it: the full offline repo of RPMs and the offline
+extras (dotnet tarball, Flatpak OSTree) that config.sh stages
+into /opt, and RPM payloads are already xz-compressed, so no
+squashfs compressor squeezes them further.
+
+No mainstream distro puts an install payload that size inside
+the squashfs. Ubuntu's desktop ISO is over 5 GB but splits it's
+root into casper layers (Mantic: minimal 1,654 MB,
+minimal.standard.live 777 MB, minimal.standard 413 MB, none over
+4 GiB) and Ubuntu Server carries it's packages in pool/ on the
+media. Fedora's installer ISOs carry Packages/ on the media next
+to a small install.img. Arch's ISO is about 1 GB total. The rule
+is boring: every single file under 4 GiB, payload on the media
+as files, not inside the compressed root image.
+
+So the payload moved. `build-installer-iso.yml` now runs KIWI as
+a prepare/create split instead of `system build`. Between the
+two, the workflow moves /opt/azl-offline-repo and
+/opt/azl-offline-extras out of the root tree and tars them into
+<root>/image/config-cdroot.tar, the staging path KIWI's create
+step reads it's cdroot archive from (it copies a description's
+config-cdroot.tar there during prepare; builder/live.py unpacks
+it onto the media). The ISO now carries azl-offline-repo/ and
+azl-offline-extras/ at it's root, each RPM and tarball a separate
+file well under 4 GiB, and the squashfs holds only the install
+environment. At boot, azl-offline-media.service (config.sh) links
+/run/initramfs/live/azl-offline-repo and azl-offline-extras back
+to /opt, so the kickstart repo line and %post blocks did not
+change. `scripts/check-iso-hybrid.sh` now fails the build if any
+single file in the ISO is over 4,294,967,295 bytes.
+
+The live ISO (lorax) had the same protective-only MBR and no
+other blocker: it's squashfs is 3,934,752,768 bytes. lorax has
+no gpt_hybrid_mbr equivalent, so build-live-iso.yml runs
+`scripts/set-iso-hybrid-mbr.sh` after livemedia-creator: it
+writes the same 16-byte slot 2 entry xorriso writes for
+mbr_force_bootable=on (verified byte for byte against the A/B
+build above) and nothing else. A patched copy of the shipped
+2026.11.30 live ISO differs from the original in exactly 4 bytes
+and passes check-iso-hybrid.sh.
 
 ## Current state
 

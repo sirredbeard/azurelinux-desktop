@@ -47,8 +47,25 @@ podman run --rm --privileged \
         /workspace/scripts/patch-kiwi-dnf5.sh
         KIWI_NG=kiwi-ng
         command -v kiwi-ng >/dev/null 2>&1 || KIWI_NG=kiwi-ng-3
-        "$KIWI_NG" --debug system build \
+        # Same prepare/relocate/create split as
+        # build-installer-iso.yml (issue #18): the offline payload
+        # goes on the ISO via config-cdroot, not into the squashfs.
+        "$KIWI_NG" --debug system prepare \
             --description /workspace/kiwi \
+            --root /workspace/installer-root
+        mkdir -p /workspace/cdroot-stage /workspace/installer-root/image
+        mv /workspace/installer-root/opt/azl-offline-repo \
+           /workspace/installer-root/opt/azl-offline-extras \
+           /workspace/cdroot-stage/
+        tar -C /workspace/cdroot-stage \
+          -cf /workspace/installer-root/image/config-cdroot.tar \
+          azl-offline-repo azl-offline-extras
+        rm -rf /workspace/cdroot-stage
+        mkdir -p /workspace/installer-root/opt/azl-offline-repo \
+                 /workspace/installer-root/opt/azl-offline-extras
+        cp /workspace/kiwi/grub_template.cfg /workspace/installer-root/image/
+        "$KIWI_NG" --debug system create \
+            --root /workspace/installer-root \
             --target-dir /workspace/installer-result
     ' 2>&1 | tee "$TARGET/kiwi-build.log"
 

@@ -1,6 +1,14 @@
 #!/bin/bash
 mkdir -p /run/install
 
+# The offline payload rides on the ISO itself, not in the squashfs
+# (issue #18). Link it into /opt before Anaconda reads the kickstart
+# repo line. Idempotent; the azl-offline-media.service boot unit has
+# normally done this already, this covers a manual launcher start.
+if [ -x /usr/local/bin/azl-offline-media-link.sh ]; then
+    /usr/local/bin/azl-offline-media-link.sh || true
+fi
+
 # Clean up stale PID file from any previous run
 rm -f /run/user/0/anaconda.pid
 

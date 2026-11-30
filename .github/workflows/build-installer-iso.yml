@@ -232,10 +232,59 @@ jobs:
               KIWI_NG=kiwi-ng
               command -v kiwi-ng >/dev/null 2>&1 || KIWI_NG=kiwi-ng-3
 
-              "$KIWI_NG" --debug system build \
+              # Split build, not `system build` (issue #18). Prepare
+              # runs config.sh, which downloads the offline repo and
+              # the extras into the root tree /opt. The host step
+              # between prepare and create moves that payload out of
+              # the root tree and into the KIWI config-cdroot staging,
+              # so create unpacks it onto the ISO itself, next to
+              # LiveOS/, as plain files: the layout Ubuntu uses for
+              # pool/ and the Fedora installer ISOs use for Packages/.
+              # The squashfs then holds only the install environment
+              # and stays under the 4 GiB FAT32 file limit, which is
+              # what Rufus needs to offer ISO/File copy mode.
+              #
+              # KIWI copies a description config-cdroot.tar into
+              # <root>/image/ during prepare and the create step
+              # unpacks the copy it finds there onto the media
+              # (kiwi/system/setup.py _import_cdroot_archive,
+              # kiwi/builder/live.py import_cdroot_files). Writing
+              # the tar at that staging path between prepare and
+              # create is how build-generated content gets through
+              # the mechanism: config.sh is chrooted and cannot put
+              # anything in the description directory itself.
+              "$KIWI_NG" --debug system prepare \
                 --description /workspace/kiwi \
-                --target-dir /workspace/installer-result \
+                --root /workspace/installer-root \
                 2>&1 | tee /workspace/kiwi-build.log
+
+              test -d /workspace/installer-root/opt/azl-offline-repo/repodata
+              test -s /workspace/installer-root/opt/azl-offline-extras/github-copilot.rpm
+              mkdir -p /workspace/cdroot-stage /workspace/installer-root/image
+              mv /workspace/installer-root/opt/azl-offline-repo \
+                 /workspace/installer-root/opt/azl-offline-extras \
+                 /workspace/cdroot-stage/
+              tar -C /workspace/cdroot-stage \
+                -cf /workspace/installer-root/image/config-cdroot.tar \
+                azl-offline-repo azl-offline-extras
+              rm -rf /workspace/cdroot-stage
+              # Leave the empty directories in the root tree: the
+              # boot-time azl-offline-media unit replaces them with
+              # symlinks to the media copies (see kiwi/config.sh).
+              mkdir -p /workspace/installer-root/opt/azl-offline-repo \
+                       /workspace/installer-root/opt/azl-offline-extras
+              ls -lh /workspace/installer-root/image/config-cdroot.tar
+              # Create mode reads the description back from
+              # <root>/image, and prepare only exports config.xml
+              # there: the grub template the .kiwi names has to be
+              # copied in by hand or create fails with
+              # KiwiFileNotFound on grub_template.cfg.
+              cp /workspace/kiwi/grub_template.cfg /workspace/installer-root/image/
+
+              "$KIWI_NG" --debug system create \
+                --root /workspace/installer-root \
+                --target-dir /workspace/installer-result \
+                2>&1 | tee -a /workspace/kiwi-build.log
 
               # KIWI names its ISO after the <image name=...> attribute
               # plus a KIWI-generated version/arch suffix - normalize to
@@ -292,6 +341,18 @@ jobs:
             -v "$GITHUB_WORKSPACE:/workspace" \
             "$BUILD_KIWI_IMAGE" \
             /workspace/scripts/check-iso-esp.sh \
+            /workspace/installer-result/azurelinux-desktop-install.iso
+
+      # Same gate, for the system area: the MBR must carry a
+      # bootable entry next to the protective GPT entry or the ISO
+      # is not isohybrid (issue #18, gpt_hybrid_mbr in the .kiwi).
+      - name: Check installer ISO hybrid MBR
+        if: success()
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/workspace" \
+            "$BUILD_KIWI_IMAGE" \
+            /workspace/scripts/check-iso-hybrid.sh \
             /workspace/installer-result/azurelinux-desktop-install.iso
 
       # Deliverable first; verify/package-list bookkeeping after publish.
@@ -353,17 +414,38 @@ jobs:
                 /tmp/iso-extract/squash-out/LiveOS/rootfs.img
 
               # The policy RPM and offline side-load archives must be
-              # present in the actual nested runtime image, not merely
-              # requested in source. This prevents Anaconda from
-              # completing an install with a missing Flatpak policy,
-              # Copilot CLI, or default editor.
-              debugfs -R "ls -p /opt/azl-offline-repo" \
-                /tmp/iso-extract/squash-out/LiveOS/rootfs.img \
-                | grep -Eq "flatpak-selinux-[^/]*\\.rpm"
-              debugfs -R "stat /opt/azl-offline-extras/copilot-linux-x64.tar.gz" \
-                /tmp/iso-extract/squash-out/LiveOS/rootfs.img
-              debugfs -R "stat /opt/azl-offline-extras/edit.tar.gz" \
-                /tmp/iso-extract/squash-out/LiveOS/rootfs.img
+              # present on the actual media, not merely requested in
+              # source. Since issue #18 they ride at the ISO root
+              # (config-cdroot), not inside the nested runtime image:
+              # /azl-offline-repo and /azl-offline-extras on the ISO,
+              # linked back into /opt at boot. This prevents Anaconda
+              # from completing an install with a missing Flatpak
+              # policy, Copilot CLI, or default editor.
+              xorriso -indev "$ISO" -find /azl-offline-repo \
+                -type f -exec lsdl -- 2>/dev/null \
+                > /tmp/iso-extract/offline-repo-files.txt
+              grep -Eq "flatpak-selinux-[^/]*\\.rpm" \
+                /tmp/iso-extract/offline-repo-files.txt
+              xorriso -osirrox on -indev "$ISO" \
+                -extract /azl-offline-repo/repodata/repomd.xml \
+                /tmp/iso-extract/repomd.xml
+              test -s /tmp/iso-extract/repomd.xml
+              xorriso -indev "$ISO" -find /azl-offline-extras \
+                -type f -exec lsdl -- 2>/dev/null \
+                > /tmp/iso-extract/offline-extras-files.txt
+              grep -F "copilot-linux-x64.tar.gz" \
+                /tmp/iso-extract/offline-extras-files.txt
+              grep -F "edit.tar.gz" \
+                /tmp/iso-extract/offline-extras-files.txt
+              # And the payload must NOT still be inside the rootfs:
+              # that is the whole point of the move. repodata existing
+              # under /opt in the ext4 image means the split failed.
+              if debugfs -R "stat /opt/azl-offline-repo/repodata" \
+                /tmp/iso-extract/squash-out/LiveOS/rootfs.img 2>&1 \
+                | grep -q "Type: Directory"; then
+                echo "offline repo still inside rootfs.img" >&2
+                exit 1
+              fi
               grep -Fx "tar" /workspace/installer-result/final-kickstart.ks
               grep -Fq "copilot-linux-x64.tar.gz" /workspace/installer-result/final-kickstart.ks
               grep -Fq "test -x /usr/local/bin/copilot" /workspace/installer-result/final-kickstart.ks

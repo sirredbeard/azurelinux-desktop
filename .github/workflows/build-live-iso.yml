@@ -252,6 +252,33 @@ jobs:
                 /workspace/live-result/vendor-packages-latest.txt
             '
 
+      # lorax has no equivalent of KIWI's gpt_hybrid_mbr: the live
+      # ISO ships a protective-only MBR, so Rufus treats it as not
+      # isohybrid and enforces DD mode (issue #18). Write the same
+      # bootable MBR entry xorriso writes for mbr_force_bootable=on
+      # (16 bytes in MBR slot 2, nothing else in the ISO changes),
+      # then gate on the result before anything is uploaded.
+      - name: Set live ISO hybrid MBR
+        if: success()
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          isos=(live-result/*.iso)
+          test "${#isos[@]}" -eq 1
+          # The lorax build runs in a root container, so the ISO is
+          # root-owned and the runner user cannot open it for
+          # writing; the patch itself is 16 bytes in sector 0.
+          sudo ./scripts/set-iso-hybrid-mbr.sh "${isos[0]}"
+
+      - name: Check live ISO hybrid MBR
+        if: success()
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/workspace" \
+            "$BUILD_LORAX_IMAGE" \
+            /workspace/scripts/check-iso-hybrid.sh \
+            /workspace/live-result/azurelinux-desktop-live.iso
+
       - name: Show result directory
         if: always()
         run: ls -lah "$GITHUB_WORKSPACE/live-result" || true
