@@ -52,8 +52,9 @@ HTML
 <code>${repo_url}</code></p>
 <p>
 Out-of-tree kernel modules for Azure Linux Desktop on <strong>x86_64</strong>:
-USB HID/storage, Intel Wi-Fi, ALSA HDA/USB audio, Bluetooth, UVC cameras,
-ThinkPad ACPI, and USB Type-C/UCSI. On <strong>aarch64</strong> the repo
+Intel Wi-Fi, ALSA HDA/USB audio, Bluetooth, UVC cameras, and
+ThinkPad ACPI, plus load policy for the stock USB HID and USB storage
+modules. On <strong>aarch64</strong> the repo
 carries the ALSA/ASoC sound family for the Arduino Ventuno Q (Qualcomm
 QDSP6) and its matching policy RPM. Built against each exact Azure
 <code>kernel-devel</code> release. A policy RPM couples them so a kernel-only
@@ -139,7 +140,6 @@ Package names: <code>azurelinux-desktop-usbhid-kmod</code>,
 <code>azurelinux-desktop-system76-kmod</code>,
 <code>azurelinux-desktop-samsung-kmod</code>,
 <code>azurelinux-desktop-fujitsu-kmod</code>,
-<code>azurelinux-desktop-typec-kmod</code>,
 <code>azurelinux-desktop-surface-kmod</code>,
 <code>azurelinux-desktop-sensors-kmod</code>,
 <code>azurelinux-desktop-performance-kmod</code>,
@@ -174,8 +174,8 @@ HTML
 <h1>azurelinux-desktop on GitHub Pages</h1>
 <p>
 This site hosts the project DNF repository of out-of-tree desktop kernel
-modules for Azure Linux 4.0 on x86_64 (USB HID, USB mass storage, Intel
-Wi-Fi) and aarch64 (the Ventuno Q sound family), plus matching policy RPMs.
+modules for Azure Linux 4.0 on x86_64 (Intel Wi-Fi, sound,
+Bluetooth, and friends, plus load policy for stock USB HID/storage) and aarch64 (the Ventuno Q sound family), plus matching policy RPMs.
 </p>
 <ul>
   <li><a href="repo/"><strong>Browse the kmod repo</strong></a>

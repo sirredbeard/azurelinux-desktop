@@ -305,20 +305,24 @@ check_vermagic() {
     done
 }
 
-# --- usbhid ---
+# --- usbhid: conf-only (stock since microsoft/azurelinux#18076) ---
+# CONFIG_USB_HID=m in the AZL kernel we ship (verified 6.18.64-1.1.azl4:
+# usbhid.ko sits under kernel/drivers/hid/usbhid/ in the live image).
+# Ship load policy only, like sensors/performance: the dracut and
+# modules-load drop-ins still name usbhid, so stick boot, early USB
+# input, and the QEMU/Boxes USB tablet keep working on the stock module.
 if run_stage usbhid; then
-echo "=== stage usbhid ==="
+echo "=== stage usbhid (conf-only) ==="
 HID_DIR="$WORKDIR/usbhid"
+rm -rf "$HID_DIR"
 mkdir -p "$HID_DIR"
-cp "$SOURCE_DIR/drivers/hid/usbhid/hid-core.c" "$HID_DIR/"
-cp "$SOURCE_DIR/drivers/hid/usbhid/"*.h "$HID_DIR/"
-cat > "$HID_DIR/Makefile" <<'EOF'
-obj-m += usbhid.o
-usbhid-y := hid-core.o
+cat > "$HID_DIR/90-azurelinux-desktop-usbhid.conf" <<'EOF'
+add_drivers+=" usbhid "
 EOF
-make -C "$BUILD_DIR" M="$HID_DIR" modules
-HID_MODULE="$HID_DIR/usbhid.ko"
-check_vermagic "$HID_MODULE"
+cat > "$HID_DIR/azurelinux-desktop-usbhid.conf" <<'EOF'
+usbhid
+EOF
+touch "$HID_DIR/.conf-only"
 echo "=== stage usbhid done ==="
 fi
 
@@ -498,64 +502,23 @@ fi
 echo "=== stage psmouse done ==="
 fi
 
-# --- storage: USB mass-storage + UAS (family renamed from usb-storage) ---
-# CONFIG_USB_STORAGE / CONFIG_USB_UAS are not set on AZL 4.0 x86_64.
-# NVMe/ext4/dm-mod are built-in (=y). xfs/btrfs/dm-crypt/dm-integrity
-# already ship as stock modules — do not rebuild (would conflict).
-# Force module variants so IS_ENABLED() paths in the upstream sources
-# match a normal =m build. USB core and SCSI mid-layer are built-in.
+# --- storage: conf-only (stock since microsoft/azurelinux#18287) ---
+# CONFIG_USB_STORAGE=m and CONFIG_USB_UAS=m in the AZL kernel we ship
+# (verified 6.18.64-1.1.azl4: usb-storage.ko and uas.ko sit under
+# kernel/drivers/usb/storage/ in the live image). Ship the dracut
+# drop-ins only, under both the current and legacy names, so live and
+# installer USB root keep working on the stock modules.
 if run_stage storage || run_stage usb-storage; then
-echo "=== stage storage (usb-storage + uas) ==="
+echo "=== stage storage (conf-only) ==="
 STOR_DIR="$WORKDIR/storage"
 rm -rf "$STOR_DIR" "$WORKDIR/usb-storage"
 mkdir -p "$STOR_DIR"
-# Core mass-storage + UAS only (skip ums-* specialty unusual drivers).
-for f in \
-    scsiglue.c scsiglue.h \
-    protocol.c protocol.h \
-    transport.c transport.h \
-    usb.c usb.h \
-    initializers.c initializers.h \
-    sierra_ms.c sierra_ms.h \
-    option_ms.c option_ms.h \
-    usual-tables.c \
-    debug.c debug.h \
-    uas.c uas-detect.h \
-    unusual_devs.h unusual_uas.h
-do
-    cp "$SOURCE_DIR/drivers/usb/storage/$f" "$STOR_DIR/"
-done
-# Headers referenced transitively by unusual_devs.h / usual-tables.
-for f in "$SOURCE_DIR/drivers/usb/storage/"unusual_*.h; do
-    bn="$(basename "$f")"
-    [[ -f "$STOR_DIR/$bn" ]] || cp "$f" "$STOR_DIR/"
-done
-# transport.c includes "../../scsi/sd.h" relative to drivers/usb/storage.
-# Copy sd.h locally and rewrite the include for out-of-tree builds.
-cp "$SOURCE_DIR/drivers/scsi/sd.h" "$STOR_DIR/sd.h"
-sed -i 's|#include "../../scsi/sd.h"|#include "sd.h"|' "$STOR_DIR/transport.c"
-cat > "$STOR_DIR/Makefile" <<'EOF'
-# Build against AZL kernel-devel where CONFIG_USB_STORAGE is off.
-ccflags-y += -I$(src)
-ccflags-y += -I$(srctree)/drivers/scsi
-ccflags-y += -DDEFAULT_SYMBOL_NAMESPACE='"USB_STORAGE"'
-ccflags-y += -DCONFIG_USB_STORAGE_MODULE=1
-ccflags-y += -DCONFIG_USB_UAS_MODULE=1
-
-obj-m += usb-storage.o uas.o
-
-usb-storage-y := scsiglue.o protocol.o transport.o usb.o
-usb-storage-y += initializers.o sierra_ms.o option_ms.o
-usb-storage-y += usual-tables.o
+for conf in 90-azurelinux-desktop-storage.conf 90-azurelinux-desktop-usb-storage.conf; do
+    cat > "$STOR_DIR/$conf" <<'EOF'
+add_drivers+=" usb-storage uas "
 EOF
-make -C "$BUILD_DIR" M="$STOR_DIR" modules
-STOR_MODULE="$STOR_DIR/usb-storage.ko"
-UAS_MODULE="$STOR_DIR/uas.ko"
-check_vermagic "$STOR_MODULE" "$UAS_MODULE"
-# Compat path for older CI artifact merges
-mkdir -p "$WORKDIR/usb-storage"
-cp -f "$STOR_MODULE" "$WORKDIR/usb-storage/usb-storage.ko"
-cp -f "$UAS_MODULE" "$WORKDIR/usb-storage/uas.ko"
+done
+touch "$STOR_DIR/.conf-only"
 echo "=== stage storage done ==="
 fi
 
@@ -1710,50 +1673,12 @@ check_vermagic "$UDL_MODULE"
 echo "=== stage udl done ==="
 fi
 
-# --- typec + ucsi ---
-# Thunderbolt/USB4 core is stock CONFIG_USB4=m (thunderbolt.ko). USB role
-# switch is stock. Only TYPEC class + UCSI ACPI are missing on AZL x86_64.
-if run_stage typec; then
-echo "=== stage typec ==="
-TYPEC_DIR="$WORKDIR/typec"
-rm -rf "$TYPEC_DIR"
-cp -a "$SOURCE_DIR/drivers/usb/typec" "$TYPEC_DIR"
-# Include UCSI debugfs + trace objects when the running kernel has those
-# features (AZL does). Upstream gates them on CONFIG_DEBUG_FS/TRACING.
-cat > "$TYPEC_DIR/Makefile" <<'EOF'
-ccflags-y += -DCONFIG_TYPEC_MODULE=1
-ccflags-y += -DCONFIG_TYPEC_UCSI_MODULE=1
-ccflags-y += -DCONFIG_UCSI_ACPI_MODULE=1
-ccflags-y += -DCONFIG_TYPEC_DP_ALTMODE_MODULE=1
-ccflags-y += -DCONFIG_DEBUG_FS=1
-ccflags-y += -DCONFIG_TRACING=1
-ccflags-y += -I$(src)
-ccflags-y += -I$(src)/ucsi
-CFLAGS_ucsi/trace.o := -I$(src)/ucsi
-obj-m += typec.o
-typec-y := class.o mux.o retimer.o bus.o port-mapper.o pd.o
-obj-m += typec_ucsi.o
-typec_ucsi-y := ucsi/ucsi.o ucsi/psy.o ucsi/displayport.o ucsi/debugfs.o ucsi/trace.o
-obj-m += ucsi_acpi.o
-ucsi_acpi-y := ucsi/ucsi_acpi.o
-EOF
-make -C "$BUILD_DIR" M="$TYPEC_DIR" \
-    CONFIG_TYPEC=m CONFIG_TYPEC_UCSI=m CONFIG_UCSI_ACPI=m \
-    CONFIG_TYPEC_DP_ALTMODE=m CONFIG_DEBUG_FS=y CONFIG_TRACING=y \
-    modules
-TYPEC_MODULE="$TYPEC_DIR/typec.ko"
-TYPEC_UCSI_MODULE="$TYPEC_DIR/typec_ucsi.ko"
-UCSI_ACPI_MODULE="$TYPEC_DIR/ucsi_acpi.ko"
-check_vermagic "$TYPEC_MODULE" "$TYPEC_UCSI_MODULE" "$UCSI_ACPI_MODULE"
-# Document stock companions for depmod consumers (no OOT rebuild).
-cat > "$TYPEC_DIR/README.stock" <<'EOF'
-Stock AZL modules used with this package (not rebuilt here):
-  thunderbolt.ko  (CONFIG_USB4)
-  roles.ko        (CONFIG_USB_ROLE_SWITCH)
-  intel_xhci_usb_role_switch.ko (CONFIG_USB_ROLES_INTEL_XHCI)
-EOF
-echo "=== stage typec done ==="
-fi
+# --- typec: dropped (stock) ---
+# CONFIG_TYPEC=m, CONFIG_TYPEC_UCSI=m, and CONFIG_UCSI_ACPI=m in the
+# AZL kernel we ship (verified 6.18.64-1.1.azl4: typec.ko, typec_ucsi.ko,
+# and ucsi_acpi.ko sit under kernel/drivers/usb/typec/ in the live
+# image). The family shipped no drop-ins, so there is nothing to keep.
+# Thunderbolt/USB4 was already stock. See issue #14.
 
 # --- sensors: activate stock hwmon/i2c (no OOT .ko — already =m/=y) ---
 if run_stage sensors; then
@@ -2060,14 +1985,7 @@ have_ko() {
 }
 
 # Resolve optional module paths.
-HID_MODULE="$WORKDIR/usbhid/usbhid.ko"
 PS2_MODULE="$WORKDIR/psmouse/psmouse.ko"
-STOR_MODULE="$WORKDIR/storage/usb-storage.ko"
-UAS_MODULE="$WORKDIR/storage/uas.ko"
-if [[ ! -f "$STOR_MODULE" && -f "$WORKDIR/usb-storage/usb-storage.ko" ]]; then
-    STOR_MODULE="$WORKDIR/usb-storage/usb-storage.ko"
-    UAS_MODULE="$WORKDIR/usb-storage/uas.ko"
-fi
 IWL_MODULE="$WORKDIR/intel/iwlwifi.ko"
 IWL_MVM="$WORKDIR/intel/iwlmvm.ko"
 IWL_DVM="$WORKDIR/intel/iwldvm.ko"
@@ -2084,9 +2002,6 @@ UVC_MODULE="$WORKDIR/uvc/uvcvideo.ko"
 ACPI_BATTERY_MODULE="$WORKDIR/acpibattery/battery.ko"
 TP_PRIVACY_MODULE="$WORKDIR/thinkpad/drm_privacy_screen.ko"
 TP_MODULE="$WORKDIR/thinkpad/thinkpad_acpi.ko"
-TYPEC_MODULE="$WORKDIR/typec/typec.ko"
-TYPEC_UCSI_MODULE="$WORKDIR/typec/typec_ucsi.ko"
-UCSI_ACPI_MODULE="$WORKDIR/typec/ucsi_acpi.ko"
 HIDMT_MODULE="$WORKDIR/hidmt/hid-multitouch.ko"
 TOUCHPAD_RMI_CORE="$WORKDIR/touchpad/rmi_core.ko"
 TOUCHPAD_RMI_I2C="$WORKDIR/touchpad/rmi_i2c.ko"
@@ -2136,8 +2051,7 @@ add_pkg() {
     PRESENT_PKGS+=("$name")
 }
 
-if have_ko "$HID_MODULE"; then
-    PRESENT_KOS+=("$HID_MODULE")
+if [[ -f "$WORKDIR/usbhid/.conf-only"     || -f "$WORKDIR/usbhid/90-azurelinux-desktop-usbhid.conf" ]]; then
     add_pkg usbhid
 fi
 if have_ko "$PS2_MODULE"; then
@@ -2154,8 +2068,7 @@ if have_ko "$PS2_MODULE"; then
     have_ko "$I2C_PIIX4_MODULE" && PRESENT_KOS+=("$I2C_PIIX4_MODULE")
     add_pkg psmouse
 fi
-if have_ko "$STOR_MODULE" && have_ko "$UAS_MODULE"; then
-    PRESENT_KOS+=("$STOR_MODULE" "$UAS_MODULE")
+if [[ -f "$WORKDIR/storage/.conf-only"     || -f "$WORKDIR/storage/90-azurelinux-desktop-storage.conf" ]]; then
     add_pkg storage
 fi
 if have_ko "$IWL_MODULE" && have_ko "$IWL_MVM" && have_ko "$IWL_DVM" && have_ko "$IWL_MLD"; then
@@ -2223,10 +2136,6 @@ fi
 if have_ko "$UDL_MODULE"; then
     PRESENT_KOS+=("$UDL_MODULE")
     add_pkg udl
-fi
-if have_ko "$TYPEC_MODULE" && have_ko "$TYPEC_UCSI_MODULE" && have_ko "$UCSI_ACPI_MODULE"; then
-    PRESENT_KOS+=("$TYPEC_MODULE" "$TYPEC_UCSI_MODULE" "$UCSI_ACPI_MODULE")
-    add_pkg typec
 fi
 if have_ko "$HIDMT_MODULE"; then
     PRESENT_KOS+=("$HIDMT_MODULE")
@@ -2318,6 +2227,14 @@ pkg_enabled() {
 }
 
 # Conf-only family assets into rpm SOURCES
+if pkg_enabled usbhid; then
+    cp -f "$WORKDIR/usbhid/90-azurelinux-desktop-usbhid.conf" "$RPMBUILD/SOURCES/"
+    cp -f "$WORKDIR/usbhid/azurelinux-desktop-usbhid.conf" "$RPMBUILD/SOURCES/"
+fi
+if pkg_enabled storage; then
+    cp -f "$WORKDIR/storage/90-azurelinux-desktop-storage.conf" "$RPMBUILD/SOURCES/"
+    cp -f "$WORKDIR/storage/90-azurelinux-desktop-usb-storage.conf" "$RPMBUILD/SOURCES/"
+fi
 if pkg_enabled sensors && [[ -f "$WORKDIR/sensors/azurelinux-desktop-sensors.conf" ]]; then
     cp -f "$WORKDIR/sensors/azurelinux-desktop-sensors.conf" "$RPMBUILD/SOURCES/"
 fi
@@ -2364,34 +2281,29 @@ if pkg_enabled usbhid; then
     append_requires azurelinux-desktop-usbhid-kmod
     PACKAGE_SECTIONS+="
 %package -n azurelinux-desktop-usbhid-kmod
-Summary:        USB HID transport module for Azure Linux ${KVERREL}
+Summary:        USB HID load policy for the stock Azure Linux module (${KVERREL})
 Requires:       kernel-core-uname-r = ${KVERREL}
 %description -n azurelinux-desktop-usbhid-kmod
-The usbhid module built for Azure Linux kernel ${KVERREL}.
+Load policy for the stock usbhid module (CONFIG_USB_HID=m upstream
+since microsoft/azurelinux#18076). Ships the dracut and modules-load
+drop-ins only, no out-of-tree module. USB tablet (Boxes/VBox/QEMU)
+needs usbhid loaded before hid-generic can bind; alias autoload is
+racy on some SPICE USB paths.
 "
-    INSTALL_SECTION+="$(ko_install_line usbhid.ko)"$'\n'
-    INSTALL_SECTION+="install -Dpm 0644 /dev/stdin %{buildroot}%{_sysconfdir}/dracut.conf.d/90-azurelinux-desktop-usbhid.conf <<'DRACUT'
-add_drivers+=\" usbhid \"
-DRACUT"$'\n'
-    # Also modules-load: USB tablet (Boxes/VBox/QEMU) needs usbhid before
-    # hid-generic can bind. Alias autoload is racy on some SPICE USB paths.
-    INSTALL_SECTION+="install -Dpm 0644 /dev/stdin %{buildroot}%{_sysconfdir}/modules-load.d/azurelinux-desktop-usbhid.conf <<'ML'
-usbhid
-ML"$'\n'
+    INSTALL_SECTION+="install -Dpm 0644 %{_sourcedir}/90-azurelinux-desktop-usbhid.conf %{buildroot}%{_sysconfdir}/dracut.conf.d/90-azurelinux-desktop-usbhid.conf"$'\n'
+    INSTALL_SECTION+="install -Dpm 0644 %{_sourcedir}/azurelinux-desktop-usbhid.conf %{buildroot}%{_sysconfdir}/modules-load.d/azurelinux-desktop-usbhid.conf"$'\n'
     FILES_SECTIONS+="
 %files -n azurelinux-desktop-usbhid-kmod
-$(ko_files_line usbhid.ko)
 %config(noreplace) %{_sysconfdir}/dracut.conf.d/90-azurelinux-desktop-usbhid.conf
 %config(noreplace) %{_sysconfdir}/modules-load.d/azurelinux-desktop-usbhid.conf
 "
     POST_SECTIONS+="
 %post -n azurelinux-desktop-usbhid-kmod
-/usr/sbin/depmod -a ${KVERREL} || :
 if [ -x /usr/bin/dracut ] && [ -e /boot/initramfs-${KVERREL}.img ]; then
   /usr/bin/dracut --force --kver ${KVERREL} || :
 fi
 %postun -n azurelinux-desktop-usbhid-kmod
-/usr/sbin/depmod -a ${KVERREL} || :
+:
 "
 fi
 
@@ -2511,40 +2423,32 @@ if pkg_enabled storage; then
     append_requires azurelinux-desktop-storage-kmod
     PACKAGE_SECTIONS+="
 %package -n azurelinux-desktop-storage-kmod
-Summary:        Desktop storage modules (USB MSD/UAS) for Azure Linux ${KVERREL}
+Summary:        USB storage load policy for the stock Azure Linux modules (${KVERREL})
 Requires:       kernel-core-uname-r = ${KVERREL}
 Provides:       azurelinux-desktop-usb-storage-kmod = %{version}-%{release}
 Obsoletes:      azurelinux-desktop-usb-storage-kmod < %{version}-%{release}
 %description -n azurelinux-desktop-storage-kmod
-usb-storage and uas for Azure Linux ${KVERREL} (CONFIG_USB_STORAGE off
-in the stock cloud kernel). NVMe/ext4/device-mapper core are built-in;
-xfs, btrfs, dm-crypt, and dm-integrity ship as stock kernel modules —
-not rebuilt here to avoid conflicts.
+Load policy for the stock usb-storage and uas modules
+(CONFIG_USB_STORAGE=m and CONFIG_USB_UAS=m upstream since
+microsoft/azurelinux#18287). Ships the dracut drop-ins only, under
+both the current and legacy names, no out-of-tree modules.
+NVMe/ext4/device-mapper core are built-in; xfs, btrfs, dm-crypt, and
+dm-integrity ship as stock kernel modules.
 "
-    INSTALL_SECTION+="$(ko_install_line usb-storage.ko)"$'\n'
-    INSTALL_SECTION+="$(ko_install_line uas.ko)"$'\n'
-    INSTALL_SECTION+="install -Dpm 0644 /dev/stdin %{buildroot}%{_sysconfdir}/dracut.conf.d/90-azurelinux-desktop-storage.conf <<'DRACUT'
-add_drivers+=\" usb-storage uas \"
-DRACUT"$'\n'
-    # Keep legacy dracut drop-in name as a symlink-compatible second file
-    INSTALL_SECTION+="install -Dpm 0644 /dev/stdin %{buildroot}%{_sysconfdir}/dracut.conf.d/90-azurelinux-desktop-usb-storage.conf <<'DRACUT'
-add_drivers+=\" usb-storage uas \"
-DRACUT"$'\n'
+    INSTALL_SECTION+="install -Dpm 0644 %{_sourcedir}/90-azurelinux-desktop-storage.conf %{buildroot}%{_sysconfdir}/dracut.conf.d/90-azurelinux-desktop-storage.conf"$'\n'
+    INSTALL_SECTION+="install -Dpm 0644 %{_sourcedir}/90-azurelinux-desktop-usb-storage.conf %{buildroot}%{_sysconfdir}/dracut.conf.d/90-azurelinux-desktop-usb-storage.conf"$'\n'
     FILES_SECTIONS+="
 %files -n azurelinux-desktop-storage-kmod
-$(ko_files_line usb-storage.ko)
-$(ko_files_line uas.ko)
 %config(noreplace) %{_sysconfdir}/dracut.conf.d/90-azurelinux-desktop-storage.conf
 %config(noreplace) %{_sysconfdir}/dracut.conf.d/90-azurelinux-desktop-usb-storage.conf
 "
     POST_SECTIONS+="
 %post -n azurelinux-desktop-storage-kmod
-/usr/sbin/depmod -a ${KVERREL} || :
 if [ -x /usr/bin/dracut ] && [ -e /boot/initramfs-${KVERREL}.img ]; then
   /usr/bin/dracut --force --kver ${KVERREL} || :
 fi
 %postun -n azurelinux-desktop-storage-kmod
-/usr/sbin/depmod -a ${KVERREL} || :
+:
 "
 fi
 
@@ -3226,35 +3130,6 @@ $(ko_files_line udl.ko)
 %post -n azurelinux-desktop-udl-kmod
 /usr/sbin/depmod -a ${KVERREL} || :
 %postun -n azurelinux-desktop-udl-kmod
-/usr/sbin/depmod -a ${KVERREL} || :
-"
-fi
-
-if pkg_enabled typec; then
-    append_requires azurelinux-desktop-typec-kmod
-    PACKAGE_SECTIONS+="
-%package -n azurelinux-desktop-typec-kmod
-Summary:        USB Type-C and UCSI modules for Azure Linux ${KVERREL}
-Requires:       kernel-core-uname-r = ${KVERREL}
-%description -n azurelinux-desktop-typec-kmod
-typec, typec_ucsi, and ucsi_acpi for Azure Linux kernel ${KVERREL}.
-Stock companions (not rebuilt): thunderbolt/USB4 (CONFIG_USB4),
-USB role switch, intel_xhci_usb_role_switch. DP altmode object is
-linked into typec_ucsi.
-"
-    for bn in typec.ko typec_ucsi.ko ucsi_acpi.ko; do
-        INSTALL_SECTION+="$(ko_install_line "$bn")"$'\n'
-    done
-    FILES_SECTIONS+="
-%files -n azurelinux-desktop-typec-kmod
-$(ko_files_line typec.ko)
-$(ko_files_line typec_ucsi.ko)
-$(ko_files_line ucsi_acpi.ko)
-"
-    POST_SECTIONS+="
-%post -n azurelinux-desktop-typec-kmod
-/usr/sbin/depmod -a ${KVERREL} || :
-%postun -n azurelinux-desktop-typec-kmod
 /usr/sbin/depmod -a ${KVERREL} || :
 "
 fi

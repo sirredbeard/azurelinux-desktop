@@ -11,15 +11,14 @@ Host probe reference: ThinkPad-class Intel laptop on Azure Linux 4.0. Builder on
 
 ## Families this project ships
 
-* `azurelinux-desktop-usbhid-kmod` - USB HID transport
+* `azurelinux-desktop-usbhid-kmod` - conf-only load policy for stock USB HID (issue #14)
 * `azurelinux-desktop-psmouse-kmod` - PS/2 mouse protocols (ALPS / SMBus / logips2pp where present)
-* `azurelinux-desktop-storage-kmod` - usb-storage + uas
+* `azurelinux-desktop-storage-kmod` - conf-only load policy for stock usb-storage + uas (issue #14)
 * `azurelinux-desktop-intel-kmod` - iwlwifi opmodes (WLAN still off in stock)
 * `azurelinux-desktop-sound-kmod` - ALSA / HDA / USB audio
 * `azurelinux-desktop-bluetooth-kmod` - BT core + USB controllers
 * `azurelinux-desktop-uvc-kmod` - UVC / media USB
 * `azurelinux-desktop-thinkpad-kmod` - thinkpad_acpi plus battery/privacy helpers, hid-lenovo, and USB WWAN helpers when sources exist
-* `azurelinux-desktop-typec-kmod` - TYPEC / UCSI ACPI
 * `azurelinux-desktop-surface-kmod` - serdev + SSAM + platform clients + hid-microsoft/multitouch (+ surface-hid when present)
 * `azurelinux-desktop-sensors-kmod` - conf-only modules-load for stock hwmon/i2c
 * `azurelinux-desktop-performance-kmod` - conf-only modules-load + sysctl + zram-generator conf (see `desktop-performance-policy.md`)
@@ -33,6 +32,7 @@ Host probe reference: ThinkPad-class Intel laptop on Azure Linux 4.0. Builder on
 * Intel GPU: `DRM_I915=m`, `DRM_XE=m`
 * Intel platform: pstate, idle, MEI, RAPL, PMC, `E1000E=m`, AES-NI crypto module
 * USB4 / Thunderbolt: `CONFIG_USB4=m` (`thunderbolt.ko`)
+* USB HID: `CONFIG_USB_HID=m` (microsoft/azurelinux#18076); storage: `CONFIG_USB_STORAGE=m`, `CONFIG_USB_UAS=m` (#18287); Type-C: `CONFIG_TYPEC=m`, `CONFIG_TYPEC_UCSI=m`, `CONFIG_UCSI_ACPI=m` - all verified in the 6.18.64-1.1.azl4 live image (issue #14)
 * Sensors core: HWMON, THERMAL, `I2C_I801=m`, `SENSORS_CORETEMP=m`
 * Perf knobs already in tree: `ZRAM=m`, `ZSWAP=y`, `TCP_CONG_BBR=m`, transparent hugepages on
 * cfg80211 stack: `CFG80211=m`, `MAC80211=m` (WLAN opmodes still off)
@@ -41,20 +41,17 @@ Built-in or "is not set" items that cannot be fixed as OOT modules alone: full P
 
 ## True OOT gaps (this project builds)
 
-* USB_STORAGE / UAS -> storage-kmod
 * WLAN / iwlwifi opmodes -> intel-kmod
 * SOUND / HDA stack -> sound-kmod
 * BT stack -> bluetooth-kmod
 * UVC / media USB -> uvc-kmod
-* TYPEC / UCSI ACPI -> typec-kmod
 * THINKPAD_ACPI + related -> thinkpad-kmod
 * INPUT_MOUSE / psmouse protocols -> psmouse-kmod
-* usbhid -> usbhid-kmod
 * SURFACE_* + SERIAL_DEV_BUS + HID MS/multitouch -> surface-kmod
 
 ## CI matrix families
 
-`usbhid`, `psmouse`, `storage`, `intel`, `sound`, `bluetooth`, `uvc`, `thinkpad`, `typec`, `surface`, `sensors`, `performance`.
+`usbhid`, `psmouse`, `storage`, `intel`, `sound`, `bluetooth`, `uvc`, `thinkpad`, `surface`, `sensors`, `performance`.
 
 Legacy aliases accepted: `iwlwifi`->`intel`, `usb-storage`->`storage`.
 

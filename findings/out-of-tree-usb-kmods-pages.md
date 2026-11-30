@@ -6,13 +6,10 @@
 
 Azure Linux 4.0 on x86_64 builds the stock kernel with several desktop drivers off:
 
-* `CONFIG_USB_HID` not set
-* `CONFIG_USB_STORAGE` not set (UAS off too)
 * `CONFIG_WLAN` not set (no iwlwifi opmodes)
 * `CONFIG_SOUND` not set
 * `CONFIG_BT` not set
 * `CONFIG_MEDIA_USB_SUPPORT` not set
-* `CONFIG_TYPEC` not set
 * `CONFIG_THINKPAD_ACPI` not set
 * `CONFIG_INPUT_MOUSE` / full psmouse protocols incomplete for laptops
 * Surface platform and related HID options not set
@@ -37,21 +34,20 @@ Related:
 Sibling RPMs per exact Azure `kernel-core` release. Install under
 `/usr/lib/modules/<uname -r>/extra/azurelinux-desktop/`.
 
-* `azurelinux-desktop-usbhid-kmod` - `usbhid.ko`
+* `azurelinux-desktop-usbhid-kmod` - conf-only load policy for stock `usbhid.ko` (issue #14)
 * `azurelinux-desktop-psmouse-kmod` - psmouse and common PS/2 protocols
-* `azurelinux-desktop-storage-kmod` - `usb-storage.ko`, `uas.ko` (Provides/Obsoletes old `usb-storage-kmod` name)
+* `azurelinux-desktop-storage-kmod` - conf-only load policy for stock `usb-storage.ko`, `uas.ko` (Provides/Obsoletes old `usb-storage-kmod` name; issue #14)
 * `azurelinux-desktop-intel-kmod` - `iwlwifi.ko`, `iwlmvm.ko`, `iwldvm.ko`, `iwlmld.ko` (Provides/Obsoletes old `iwlwifi-kmod` name)
 * `azurelinux-desktop-sound-kmod` - ALSA core, Intel HDA, common codecs, USB audio
 * `azurelinux-desktop-bluetooth-kmod` - Bluetooth core plus `btusb` / `btintel` and helpers
 * `azurelinux-desktop-uvc-kmod` - UVC camera stack
 * `azurelinux-desktop-thinkpad-kmod` - `thinkpad_acpi` and related ThinkPad bits
-* `azurelinux-desktop-typec-kmod` - `typec`, `typec_ucsi`, `ucsi_acpi`
 * `azurelinux-desktop-surface-kmod` - serdev, SSAM, Surface platform, Microsoft/multitouch HID
 * `azurelinux-desktop-sensors-kmod` - conf-only modules-load for stock hwmon/i2c
 * `azurelinux-desktop-performance-kmod` - conf-only modules-load + sysctl + zram-generator conf (see `desktop-performance-policy.md`)
 * `azurelinux-desktop-policy` - empty meta package that Requires the exact kernel and every sibling present in that build
 
-Dracut `add_drivers` on live and installer media pulls USB HID, psmouse, and storage modules into the initrd (stick boot and early input). Wi-Fi, sound, Bluetooth, UVC, thinkpad, typec, and surface stay runtime-only. Do not force-load `snd-hda-intel` or `btusb` at boot; see `systemd-modules-load-snd-hda.md` and `bluetooth-hci-timeout-thinkpad.md`.
+Dracut `add_drivers` on live and installer media pulls USB HID, psmouse, and storage modules into the initrd (stick boot and early input). Wi-Fi, sound, Bluetooth, UVC, thinkpad, and surface stay runtime-only. Do not force-load `snd-hda-intel` or `btusb` at boot; see `systemd-modules-load-snd-hda.md` and `bluetooth-hci-timeout-thinkpad.md`.
 
 Public DNF repo:
 
@@ -106,7 +102,7 @@ Force a rebuild with `republish=true`, `prune_old=true`, or wait for a newer Azu
 
 1. **detect** - latest kernel; rebuild rules above.
 2. **prepare** - fetch and verify the kernel source tarball once; upload as artifact.
-3. **build-family** - matrix over families (`usbhid`, `psmouse`, `storage`, `intel`, `sound`, `bluetooth`, `uvc`, `thinkpad`, `typec`, `surface`, `sensors`, `performance`). Legacy aliases: `iwlwifi`->`intel`, `usb-storage`->`storage`. Per-family `.ko` (or conf-only) artifacts.
+3. **build-family** - matrix over families (`usbhid`, `psmouse`, `storage`, `intel`, `sound`, `bluetooth`, `uvc`, `thinkpad`, `surface`, `sensors`, `performance`). Legacy aliases: `iwlwifi`->`intel`, `usb-storage`->`storage`. Per-family `.ko` (or conf-only) artifacts.
 4. **package** - merge family artifacts; build policy + kmod RPMs in one rpmbuild so Requires stay exact-EVR coupled. Policy Requires only siblings present after merge when some families failed.
 5. **publish** - concurrency group `azurelinux-desktop-kmod-repository` (`cancel-in-progress: false`). Merge prior Pages RPMs (or prune), sign, `createrepo_c`, validate, deploy Pages, verify live URL.
 

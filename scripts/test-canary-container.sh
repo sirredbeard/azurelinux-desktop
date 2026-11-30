@@ -62,14 +62,20 @@ grep -Fq "azurelinux-desktop-huawei-kmod" "$LOG_DIR/desktop-kmod-resolve.log"
 grep -Fq "azurelinux-desktop-system76-kmod" "$LOG_DIR/desktop-kmod-resolve.log"
 grep -Fq "azurelinux-desktop-samsung-kmod" "$LOG_DIR/desktop-kmod-resolve.log"
 grep -Fq "azurelinux-desktop-fujitsu-kmod" "$LOG_DIR/desktop-kmod-resolve.log"
-grep -Fq "azurelinux-desktop-typec-kmod" "$LOG_DIR/desktop-kmod-resolve.log"
 grep -Fq "azurelinux-desktop-surface-kmod" "$LOG_DIR/desktop-kmod-resolve.log"
 grep -Fq "azurelinux-desktop-sensors-kmod" "$LOG_DIR/desktop-kmod-resolve.log"
 grep -Fq "azurelinux-desktop-performance-kmod" "$LOG_DIR/desktop-kmod-resolve.log"
 kver="$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}' kernel-core)"
-test -f "/usr/lib/modules/$kver/extra/azurelinux-desktop/usbhid.ko"
-test -f "/usr/lib/modules/$kver/extra/azurelinux-desktop/usb-storage.ko"
-test -f "/usr/lib/modules/$kver/extra/azurelinux-desktop/uas.ko"
+# usbhid, usb-storage, and uas are stock now (issue #14): the AZL
+# kernel ships them under kernel/, and the usbhid/storage kmod
+# packages are conf-only load policy. Fail if an out-of-tree copy
+# comes back, or if the stock copy goes missing.
+for name in usbhid usb-storage uas; do
+    test ! -e "/usr/lib/modules/$kver/extra/azurelinux-desktop/$name.ko"
+done
+ls /usr/lib/modules/$kver/kernel/drivers/hid/usbhid/usbhid.ko* >/dev/null
+ls /usr/lib/modules/$kver/kernel/drivers/usb/storage/usb-storage.ko* >/dev/null
+ls /usr/lib/modules/$kver/kernel/drivers/usb/storage/uas.ko* >/dev/null
 test -f "/usr/lib/modules/$kver/extra/azurelinux-desktop/iwlwifi.ko"
 test -f "/usr/lib/modules/$kver/extra/azurelinux-desktop/iwlmvm.ko"
 test -f "/usr/lib/modules/$kver/extra/azurelinux-desktop/iwldvm.ko"
@@ -78,9 +84,13 @@ test -f "/usr/lib/modules/$kver/extra/azurelinux-desktop/bluetooth.ko"
 test -f "/usr/lib/modules/$kver/extra/azurelinux-desktop/btusb.ko"
 test -f "/usr/lib/modules/$kver/extra/azurelinux-desktop/uvcvideo.ko"
 test -f "/usr/lib/modules/$kver/extra/azurelinux-desktop/thinkpad_acpi.ko"
-test -f "/usr/lib/modules/$kver/extra/azurelinux-desktop/typec.ko"
-test -f "/usr/lib/modules/$kver/extra/azurelinux-desktop/typec_ucsi.ko"
-test -f "/usr/lib/modules/$kver/extra/azurelinux-desktop/ucsi_acpi.ko"
+# typec is stock and its package is gone (issue #14).
+test ! -e "/usr/lib/modules/$kver/extra/azurelinux-desktop/typec.ko"
+test ! -e "/usr/lib/modules/$kver/extra/azurelinux-desktop/typec_ucsi.ko"
+test ! -e "/usr/lib/modules/$kver/extra/azurelinux-desktop/ucsi_acpi.ko"
+ls /usr/lib/modules/$kver/kernel/drivers/usb/typec/typec.ko* >/dev/null
+ls /usr/lib/modules/$kver/kernel/drivers/usb/typec/ucsi/typec_ucsi.ko* >/dev/null
+ls /usr/lib/modules/$kver/kernel/drivers/usb/typec/ucsi/ucsi_acpi.ko* >/dev/null
 test -f "/usr/lib/modules/$kver/extra/azurelinux-desktop/serdev.ko"
 test -f "/usr/lib/modules/$kver/extra/azurelinux-desktop/surface_aggregator.ko"
 test -f "/usr/lib/modules/$kver/extra/azurelinux-desktop/hid-microsoft.ko"
@@ -124,8 +134,8 @@ test -f "/usr/lib/modules/$kver/extra/azurelinux-desktop/fujitsu-laptop.ko"
 # ALSA controller module name uses hyphens from upstream
 test -f "/usr/lib/modules/$kver/extra/azurelinux-desktop/snd-hda-intel.ko" \
     || test -f "/usr/lib/modules/$kver/extra/azurelinux-desktop/snd_hda_intel.ko"
-for name in usbhid usb-storage uas iwlwifi iwlmvm iwldvm iwlmld \
-    bluetooth btusb uvcvideo thinkpad_acpi typec typec_ucsi ucsi_acpi \
+for name in iwlwifi iwlmvm iwldvm iwlmld \
+    bluetooth btusb uvcvideo thinkpad_acpi \
     serdev surface_aggregator r8152 asix ax88179_178a xpad battery \
     ideapad-laptop ymc dell-laptop asus-wmi asus-nb-wmi huawei-wmi \
     system76_acpi samsung-laptop fujitsu-laptop wacom \
@@ -145,9 +155,13 @@ for name in rmi_core rmi_i2c elan_i2c led-class-multicolor; do
     [[ -f "$mod" ]] || continue
     modinfo -F vermagic "$mod" | grep -Fq "$kver"
 done
-# storage-kmod ships both new + legacy dracut drop-in names
-test -f /etc/dracut.conf.d/90-azurelinux-desktop-storage.conf \
-    || test -f /etc/dracut.conf.d/90-azurelinux-desktop-usb-storage.conf
+# storage-kmod (conf-only, stock modules) ships both new + legacy
+# dracut drop-in names; usbhid-kmod (conf-only) ships its dracut and
+# modules-load drop-ins. Early USB input and USB root depend on these.
+test -f /etc/dracut.conf.d/90-azurelinux-desktop-storage.conf
+test -f /etc/dracut.conf.d/90-azurelinux-desktop-usb-storage.conf
+test -f /etc/dracut.conf.d/90-azurelinux-desktop-usbhid.conf
+test -f /etc/modules-load.d/azurelinux-desktop-usbhid.conf
 test -f /etc/modules-load.d/azurelinux-desktop-sound.conf
 test -f /etc/modules-load.d/azurelinux-desktop-bluetooth.conf
 test -f /etc/modules-load.d/azurelinux-desktop-sensors.conf

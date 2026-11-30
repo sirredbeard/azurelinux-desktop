@@ -129,7 +129,6 @@ jobs:
             azurelinux-desktop-system76-kmod \
             azurelinux-desktop-samsung-kmod \
             azurelinux-desktop-fujitsu-kmod \
-            azurelinux-desktop-typec-kmod \
             azurelinux-desktop-surface-kmod \
             azurelinux-desktop-sensors-kmod \
             azurelinux-desktop-performance-kmod
@@ -159,7 +158,7 @@ jobs:
 
           # Family matrix. Keep order stable; 'all' expands to the full set.
           # Legacy aliases: iwlwifi→intel, usb-storage→storage.
-          all='["usbhid","psmouse","storage","intel","sound","bluetooth","uvc","thinkpad","hidmt","touchpad","logitech","hidquirks","tablet","usbeth","gamepad","acpibattery","dell","asus","huawei","system76","samsung","fujitsu","typec","surface","sensors","performance","usbserial","udl"]'
+          all='["usbhid","psmouse","storage","intel","sound","bluetooth","uvc","thinkpad","hidmt","touchpad","logitech","hidquirks","tablet","usbeth","gamepad","acpibattery","dell","asus","huawei","system76","samsung","fujitsu","surface","sensors","performance","usbserial","udl"]'
           if [[ "$FAMILIES_IN" == "all" || -z "$FAMILIES_IN" ]]; then
             echo "families_json=$all" >> "$GITHUB_OUTPUT"
             echo "full_set=true" >> "$GITHUB_OUTPUT"
@@ -170,7 +169,7 @@ jobs:
               "usbhid","psmouse","storage","usb-storage","intel","iwlwifi",
               "sound","bluetooth","uvc","thinkpad","hidmt","touchpad",
               "logitech","hidquirks","tablet","usbeth","gamepad","acpibattery","dell",
-              "asus","huawei","system76","samsung","fujitsu","typec","surface",
+              "asus","huawei","system76","samsung","fujitsu","surface",
               "sensors","performance","usbserial","udl",
           }
           raw = [p.strip() for p in sys.argv[1].split(",") if p.strip()]
@@ -186,7 +185,7 @@ jobs:
               "usbhid","psmouse","storage","intel","sound","bluetooth","uvc",
               "thinkpad","hidmt","touchpad","logitech","hidquirks","tablet",
               "usbeth","gamepad","acpibattery","dell","asus","huawei","system76","samsung",
-              "fujitsu","typec","surface","sensors","performance","usbserial","udl",
+              "fujitsu","surface","sensors","performance","usbserial","udl",
           }
           print("families_json=" + json.dumps(raw))
           print("full_set=" + ("true" if set(raw) == full else "false"))
@@ -478,14 +477,15 @@ jobs:
             system76) cp -a kmod-work/system76 family-out/ ;;
             samsung) cp -a kmod-work/samsung family-out/ ;;
             fujitsu) cp -a kmod-work/fujitsu family-out/ ;;
-            typec) cp -a kmod-work/typec family-out/ ;;
             surface) cp -a kmod-work/surface family-out/ ;;
             sensors) cp -a kmod-work/sensors family-out/ ;;
             performance) cp -a kmod-work/performance family-out/ ;;
             *) echo "unknown family $FAMILY"; exit 1 ;;
           esac
-          # Conf-only families (sensors/performance) ship no .ko
-          if [[ "$FAMILY" == "sensors" || "$FAMILY" == "performance" ]]; then
+          # Conf-only families ship no .ko (sensors/performance, and
+          # usbhid/storage since issue #14 made their modules stock).
+          if [[ "$FAMILY" == "sensors" || "$FAMILY" == "performance" \
+             || "$FAMILY" == "usbhid" || "$FAMILY" == "storage" ]]; then
             test -f family-out/.conf-only || test -f "family-out/$FAMILY/.conf-only" || \
               test -e family-out/azurelinux-desktop-${FAMILY}.conf || \
               test -e family-out/${FAMILY}/azurelinux-desktop-${FAMILY}.conf
@@ -643,7 +643,15 @@ jobs:
 
           echo "Assembled modules:"
           find kmod-work -name '*.ko' | sort
-          test "$(find kmod-work -name '*.ko' | wc -l)" -ge 1
+          # Conf-only families (sensors, performance, and usbhid and
+          # storage since issue #14) ship no .ko; a focused rebuild of
+          # only those families assembles zero .ko files and is valid.
+          if [[ "$(find kmod-work -name '*.ko' | wc -l)" -lt 1 ]]; then
+            find kmod-work -name '.conf-only' | grep -q . || {
+              echo "no modules or conf-only payloads assembled" >&2
+              exit 1
+            }
+          fi
 
           docker login ghcr.io -u "${{ github.actor }}" --password-stdin <<< "${{ secrets.GITHUB_TOKEN }}" >/dev/null 2>&1 || true
           if ! docker pull "$KMOD_IMAGE"; then
@@ -729,7 +737,15 @@ jobs:
 
           echo "Assembled modules:"
           find kmod-work -name '*.ko' | sort
-          test "$(find kmod-work -name '*.ko' | wc -l)" -ge 1
+          # Conf-only families (sensors, performance, and usbhid and
+          # storage since issue #14) ship no .ko; a focused rebuild of
+          # only those families assembles zero .ko files and is valid.
+          if [[ "$(find kmod-work -name '*.ko' | wc -l)" -lt 1 ]]; then
+            find kmod-work -name '.conf-only' | grep -q . || {
+              echo "no modules or conf-only payloads assembled" >&2
+              exit 1
+            }
+          fi
 
           docker login ghcr.io -u "${{ github.actor }}" --password-stdin <<< "${{ secrets.GITHUB_TOKEN }}" >/dev/null 2>&1 || true
           if ! docker pull "$KMOD_IMAGE"; then
@@ -1007,6 +1023,17 @@ jobs:
                 # build) and .noarch (cross build, arch in release).
                 if [[ "$rpm" == "azurelinux-desktop-policy-${k}.rpm" \
                    || "$rpm" == "azurelinux-desktop-policy-${k}.noarch.rpm" ]]; then
+                  continue 2
+                fi
+              done
+              # Retired families (issue #14): typec no longer builds,
+              # so no replacement ever supersedes the prior RPM and
+              # the merge would carry it into a rebuilt kernel's repo,
+              # where the rebuilt policy would Require it again. Drop
+              # it for kernels rebuilt this run; older kernels keep
+              # their set.
+              for k in "${KRELS[@]}"; do
+                if [[ "$rpm" == "azurelinux-desktop-typec-kmod-${k}.rpm" ]]; then
                   continue 2
                 fi
               done
