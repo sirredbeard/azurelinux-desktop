@@ -17,6 +17,7 @@ RUN dnf5 -y upgrade --refresh \
         shim-x64 \
         grub2-efi-x64-cdboot \
         createrepo_c \
+        aria2 \
         curl \
         isomd5sum \
         qemu-img \

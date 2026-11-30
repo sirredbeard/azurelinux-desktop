@@ -20,6 +20,7 @@ RUN dnf5 -y upgrade --refresh \
         shim-x64 \
         grub2-efi-x64-cdboot \
         policycoreutils \
+        aria2 \
         curl \
         python3 \
         flatpak \
