@@ -3,6 +3,23 @@ bash
 azurelinux-release
 azurelinux-repos
 dnf5
+# Firmware stack, matching what the live image installs
+# (kickstart/azurelinux-desktop-live.ks), plus libgit2. These are
+# the packages that ship in both AZL base and Fedora under the
+# same name: the linux-firmware splits, intel-npu-firmware,
+# iwlbluetooth-firmware, and llhttp (which AZL libgit2 pins by
+# soname, libllhttp.so.9.3). That dual-homed set is where
+# upgrade-time skips appear, and the upgrade gate in
+# test-canary-container.sh needs it installed.
+linux-firmware
+iwlwifi-mvm-firmware
+iwlwifi-dvm-firmware
+iwlwifi-mld-firmware
+iwlegacy-firmware
+intel-audio-firmware
+intel-npu-firmware
+iwlbluetooth-firmware
+libgit2
 glib2
 gtk4
 dconf

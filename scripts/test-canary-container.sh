@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # test-canary-container.sh
 #
-# Purpose: Policy tests against a canary OCI image: DNF update, Azure vs
-#   Fedora origins, project tools, preinstalled Microsoft Copilot Flatpak
+# Purpose: Policy tests against a canary OCI image: DNF update and
+#   upgrade-skip gate, Azure vs Fedora origins, project tools,
+#   preinstalled Microsoft Copilot Flatpak
 #   plus Pages remote reachability, sample Flatpak, Plymouth package policy.
 # Usage:   ./scripts/test-canary-container.sh IMAGE_REF
 # Needs:   podman/docker; network for some checks.
@@ -178,6 +179,26 @@ test -f /etc/modprobe.d/azurelinux-desktop-alsa.conf
 grep -q 'ignore-install snd-pcm' /etc/modprobe.d/azurelinux-desktop-alsa.conf
 run_dnf dnf-update update --refresh -y
 run_dnf dnf-upgrade upgrade -y
+# Upgrade-skip gate (#65). dnf exits 0 when it skips a package, and
+# the upgrade pass above runs against a rootfs built from the same
+# repos, so neither the exit code nor the pass itself notices the
+# failure that hits installed systems: a package that ships in both
+# AZL base and Fedora under the same name, is not in
+# FEDORA_EXCLUDES, and whose Fedora build can never install (an
+# exact version lock on a clawed-back package, or a soname bump
+# that strands an AZL dependent). Two checks, both keyed on the
+# failure signature, not on package names:
+#   1. The upgrade pass must not report skipped packages.
+#   2. A --best upgrade must resolve. --best turns a quiet skip
+#      into a hard solver failure at any repo snapshot, so the
+#      gate does not depend on the image being stale.
+if grep -Eq '^Skipping packages with (conflicts|broken dependencies)' \
+    "$LOG_DIR/dnf-upgrade.log"; then
+    echo "error: dnf upgrade skipped packages:" >&2
+    grep -A10 '^Skipping packages' "$LOG_DIR/dnf-upgrade.log" >&2
+    exit 1
+fi
+run_dnf dnf-upgrade-best upgrade -y --best
 # ovfenv is not a sample anymore: it cannot install on the Fedora
 # 45 stack. It requires python3-libxml2. The AZL build of that pins
 # AZL libxml2 2.12, which cannot sit next to the Fedora libxml2

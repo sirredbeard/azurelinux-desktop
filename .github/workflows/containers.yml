@@ -419,6 +419,7 @@ jobs:
     permissions:
       contents: read
       packages: read
+      issues: write
     steps:
       - uses: actions/checkout@v4
       - name: Log in to GHCR
@@ -426,6 +427,7 @@ jobs:
       - name: Pull canary container
         run: docker pull "ghcr.io/${{ github.repository }}/canary:latest"
       - name: Run package and Flatpak canary suite
+        id: canary-suite
         run: |
           set -euo pipefail
           mkdir -p "$GITHUB_WORKSPACE/test-container-logs"
@@ -443,6 +445,17 @@ jobs:
           path: test-container-logs
           retention-days: 3
           if-no-files-found: warn
+      # The job stays continue-on-error, so a red canary never blocks a
+      # release. On a test failure, file a brief issue from the log and
+      # hand it to Copilot for a proposed fix PR. The assignment only
+      # triggers the Copilot coding agent when the COPILOT_ASSIGN_PAT
+      # secret (a fine-grained PAT with Issues read/write on this repo)
+      # is set; with the built-in token the issue still opens.
+      - name: File an issue and hand it to Copilot on failure
+        if: failure() && steps.canary-suite.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ secrets.COPILOT_ASSIGN_PAT || secrets.GITHUB_TOKEN }}
+        run: bash scripts/file-canary-failure.sh test-container-logs
 
   summary:
     needs: [plan, build-lorax, build-kiwi, build-kmods, build-kmods-arm64, build-canary, canary-test]
