@@ -590,16 +590,52 @@ test -f /mnt/sysimage/root/assets/dconf/db/local.d/00-azl-desktop-defaults
 %end
 
 %post --log=/var/log/azl-desktop-post.log
-# Fedora 45 grub2 ships the CD boot image (gcdx64.efi/gcdaa64.efi) only under
-# /usr/lib/efi; the /boot/efi copy is a ghost entry no dirinstall materializes.
-# Lorax skips the EFI boot image entirely when the file is absent from
-# /boot/efi, so copy it into place here.
-for gcd in /usr/lib/efi/grub2/*/EFI/*/gcd*.efi; do
-  [ -f "$gcd" ] || continue
-  destdir="/boot/efi/EFI/$(basename "$(dirname "$gcd")")"
-  mkdir -p "$destdir"
-  cp "$gcd" "$destdir/"
+# Fedora 45 grub2 ships it's EFI binaries (grubx64.efi, gcdx64.efi) only
+# under /usr/lib/efi; the /boot/efi copies are ghost entries no dirinstall
+# materializes. Lorax skips the EFI boot image entirely when gcdx64.efi
+# is absent from /boot/efi, so copy it into place here.
+#
+# Copy the grub binaries into every ESP directory, not just the package
+# vendor directory. A signed shim loads it's grub from the directory the
+# shim itself sits in, and this ESP holds a shim in three of them:
+# EFI/azurelinux (shimx64.efi and BOOTX64.CSV), EFI/BOOT (BOOTX64.EFI and
+# fbx64.efi), and whatever the --make-disk Anaconda run leaves in
+# EFI/fedora. Release 2026.11.16 shipped with no grubx64.efi in any of
+# them and the live VHDX did not boot on Hyper-V: shim fell back to the
+# default loader and stopped with "StartImage failed: Not Found"
+# (issue #47; the installed system had the same defect, issue #53). The
+# grub.cfg stub in the staging tree is not copied: it carries a
+# package-time /boot UUID, and the real config is /boot/grub2/grub.cfg.
+for grub in /usr/lib/efi/grub2/*/EFI/*/grub*.efi /usr/lib/efi/grub2/*/EFI/*/gcd*.efi; do
+  [ -f "$grub" ] || continue
+  for vendor in fedora azurelinux BOOT; do
+    destdir="/boot/efi/EFI/$vendor"
+    mkdir -p "$destdir"
+    [ -f "$destdir/$(basename "$grub")" ] || cp "$grub" "$destdir/"
+  done
 done
+# Write a stub grub.cfg next to each grub copy, in the shape
+# kiwi/post-bootloader.sh writes for the installed system. grub loads
+# the grub.cfg in the directory it was loaded from, so a grub copy
+# with no grub.cfg beside it stops at a bare grub> prompt. The stub
+# is generated here, not copied from staging, and points at the real
+# config: /boot/grub2/grub.cfg on the root filesystem (plain reqpart
+# and a single part / here, so no separate /boot partition). The root
+# UUID comes from /etc/fstab, the same fallback post-bootloader.sh
+# uses. A live ISO dirinstall has no /etc/fstab at this point, so no
+# stub is written there and the ISO boot path is unchanged. A stale
+# stub from the install run is overwritten with the same shape.
+ROOT_UUID=$(awk '$2 == "/" && $1 ~ /^UUID=/ { sub(/^UUID=/, "", $1); print $1; exit }' /etc/fstab 2>/dev/null)
+if [ -n "$ROOT_UUID" ]; then
+  for vendor in fedora azurelinux BOOT; do
+    cat > "/boot/efi/EFI/$vendor/grub.cfg" <<STUBCFG
+search --no-floppy --root-dev-only --fs-uuid --set=dev ${ROOT_UUID}
+set prefix=(\$dev)/boot/grub2
+export \$prefix
+configfile \$prefix/grub.cfg
+STUBCFG
+  done
+fi
 set -x
 
 # Persist the same repo priority policy post-install, so `dnf install
