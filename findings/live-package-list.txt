@@ -24,6 +24,7 @@ amd-gpu-firmware-20261019-6.azl4.noarch
 amd-ucode-firmware-20261019-6.azl4.noarch
 appstream-1.1.3-5.azl4.x86_64
 appstream-data-45-3.fc45.noarch
+aria2-1.37.0-12.fc45.x86_64
 aribb24-1.0.3^20160216git5e9be27-6.azl4.x86_64
 at-spi2-atk-2.58.9-2.azl4.x86_64
 at-spi2-core-2.58.9-2.azl4.x86_64
@@ -89,6 +90,7 @@ brightnessctl-0.5.1-17.fc45.x86_64
 btrfs-progs-7.1-5.azl4.x86_64
 bubblewrap-0.13.1-1.fc45.x86_64
 bzip2-libs-1.0.8-24.azl4.x86_64
+c-ares-1.34.9-1.fc45.x86_64
 ca-certificates-2026.2.92_v9.0.319-4.azl4.noarch
 cairo-1.18.6-2.azl4.x86_64
 cairo-gobject-1.18.6-2.azl4.x86_64

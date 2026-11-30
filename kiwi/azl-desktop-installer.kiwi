@@ -47,7 +47,17 @@
              the grub loaders into the shim's vendor directory (about
              8 MiB more), which overflows 20 MiB. 31 MiB is the
              largest whole MiB under the El Torito load size limit
-             (65535 x 512 bytes); kiwi rejects 32 MiB outright. -->
+             (65535 x 512 bytes); kiwi rejects 32 MiB outright.
+             gpt_hybrid_mbr: without it kiwi writes a protective MBR
+             only (one 0xee entry, no bootable partition), and tools
+             that read the MBR - fdisk, Rufus - see no bootable
+             partition at all (issue #18). With it, kiwi passes
+             mbr_force_bootable=on to xorriso and the MBR gains a
+             bootable entry next to the protective one. The GPT, the
+             appended ESP and the El Torito entries do not change.
+             syslinux isohybrid cannot do this job here: it refuses
+             any ISO whose El Torito loader is not isolinux.bin, and
+             this ISO boots with grub2. -->
         <type
             image="iso"
             flags="dmsquash"
@@ -55,6 +65,8 @@
             kernelcmdline="console=tty0 rhgb quiet enforcing=0 audit=0 inst.lang=en_US.UTF-8 inst.nokill"
             firmware="uefi"
             efifatimagesize="31"
+            efiparttable="gpt"
+            gpt_hybrid_mbr="true"
             hybridpersistent="false"
             mediacheck="true">
             <bootloader name="grub2" timeout="5" grub_template="grub_template.cfg" />
