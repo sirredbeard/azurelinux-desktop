@@ -101,6 +101,9 @@ jobs:
           scripts/build-flash-image-arm.sh "$iso" "$sq" out
           ls -lah out
 
+      - name: Check rawprogram programs only the OS partitions
+        run: scripts/check-flash-rawprogram-arm.sh out/azurelinux-desktop-flash-rawprogram-arm.xml
+
       - name: Upload system-boot artifact
         uses: actions/upload-artifact@v4
         with:
