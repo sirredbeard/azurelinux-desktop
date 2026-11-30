@@ -40,6 +40,9 @@ Swap `-Live` for whichever you want:
 | `-Hyperv` | Live desktop, pre-built VHDX for Hyper-V |
 | `-VirtualBox` | Live desktop, pre-built VDI for VirtualBox |
 | `-VMWare` | Live desktop, pre-built VMDK for VMware |
+| `-Flashable` | Arduino Ventuno Q flashable set (preview, see the warning below) |
+
+**Warning: the Ventuno Q flashable set is a preview. It has not completed QA. Flashing it can brick your Ventuno Q. Use at your own risk.** Downloading the set to look at it is harmless; the risk is in flashing it.
 
 Don't have [PowerShell](https://github.com/PowerShell/PowerShell)? [Get it](https://learn.microsoft.com/en-us/powershell/scripting/install/install-powershell).
 
