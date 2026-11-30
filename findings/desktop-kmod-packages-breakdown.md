@@ -24,9 +24,11 @@ No modules. Couples kernel + every sibling kmod for one EVR.
 
 ## azurelinux-desktop-usbhid-kmod
 
-Stock Azure Linux x86_64 leaves USB HID off.
+Conf only since issue #14. Stock Azure Linux x86_64 ships
+`CONFIG_USB_HID=m` (microsoft/azurelinux#18076; verified in the
+6.18.64-1.1.azl4 live image, `kernel/drivers/hid/usbhid/usbhid.ko`).
 
-* Modules: `usbhid.ko`
+* Modules: none (stock `usbhid.ko`)
 * Drop-ins: dracut `add_drivers+= usbhid`, modules-load for early input
 
 ## azurelinux-desktop-psmouse-kmod
@@ -45,9 +47,12 @@ Bare-metal ThinkPad Synaptics InterTouch pads also need RMI4 (AZL has no
 
 ## azurelinux-desktop-storage-kmod
 
-`CONFIG_USB_STORAGE` is off. Live and installer USB root fail without it.
+Conf only since issue #14. Stock Azure Linux x86_64 ships
+`CONFIG_USB_STORAGE=m` and `CONFIG_USB_UAS=m`
+(microsoft/azurelinux#18287; verified in the 6.18.64-1.1.azl4 live
+image). Live and installer USB root still need the drop-ins below.
 
-* Modules: `usb-storage.ko`, `uas.ko`
+* Modules: none (stock `usb-storage.ko`, `uas.ko`)
 * Drop-ins: dracut `add_drivers+= usb-storage uas` (current and legacy conf names)
 * Provides/Obsoletes the old usb-storage package name
 * Not rebuilt here: NVMe, ext4, XFS, Btrfs, device-mapper (stock)
@@ -104,10 +109,11 @@ when the tree has them.
 
 ## azurelinux-desktop-typec-kmod
 
-`CONFIG_TYPEC` is off.
-
-* Modules: `typec.ko`, `typec_ucsi.ko`, `ucsi_acpi.ko`
-* USB4 / thunderbolt stays stock (`CONFIG_USB4=m`)
+Dropped in issue #14. Stock Azure Linux x86_64 ships `CONFIG_TYPEC=m`,
+`CONFIG_TYPEC_UCSI=m`, and `CONFIG_UCSI_ACPI=m` (verified in the
+6.18.64-1.1.azl4 live image). The package shipped no drop-ins, so
+nothing replaces it. USB4 / thunderbolt was already stock
+(`CONFIG_USB4=m`).
 
 ## azurelinux-desktop-surface-kmod
 
@@ -147,7 +153,7 @@ Conf-only. See `desktop-performance-policy.md`.
 
 ```
 usbhid, psmouse, storage, intel, sound, bluetooth, uvc,
-thinkpad, typec, surface, sensors, performance
+thinkpad, surface, sensors, performance
 ```
 
 Aliases: `usb-storage` → `storage`, `iwlwifi` → `intel`.
