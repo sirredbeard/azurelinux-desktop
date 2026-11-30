@@ -103,7 +103,7 @@ cirrus-audio-firmware-20261019-6.azl4.noarch
 cjson-1.7.19-2.fc45.x86_64
 cloud-utils-growpart-0.33-14.azl4.noarch
 cmark-lib-0.31.1-4.fc45.x86_64
-code-insiders-1.149.0-1795801251.el8.x86_64
+code-insiders-1.149.0-1796030519.el8.x86_64
 codec2-1.2.0-10.azl4.x86_64
 color-filesystem-1-39.azl4.noarch
 colord-1.4.8-5.azl4.x86_64
@@ -818,7 +818,7 @@ open-vm-tools-desktop-13.1.0-9.fc45.x86_64
 openal-soft-1.24.2-10.fc45.x86_64
 openapv-libs-0.3.0.0-1.fc45.x86_64
 opencore-amr-0.1.6-12.azl4.x86_64
-openjpeg-2.5.4-5.azl4.x86_64
+openjpeg-2.5.4-10.azl4.x86_64
 openldap-2.6.16-1.fc45.x86_64
 openpgm-5.3.128-8.azl4.x86_64
 openssh-10.0p1-20.azl4.x86_64
