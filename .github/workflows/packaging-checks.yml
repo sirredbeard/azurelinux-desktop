@@ -7,7 +7,9 @@ name: Packaging Checks
 # assertion in the live kickstart and the kiwi install template),
 # and the desktop kmod family lists (build script stages, publish
 # workflow matrix and validation set, and the conf-only sets,
-# checked by scripts/check-kmod-family-consistency.sh).
+# checked by scripts/check-kmod-family-consistency.sh), and that no
+# vendored RPM GPG key in assets/pki/rpm-gpg is expired (checked by
+# scripts/check-rpm-gpg-keys-not-expired.sh).
 # Drift in any one reproduces a shipped defect: a split
 # version-locked family deadlocks dnf upgrade, a lost
 # --nosignature or a softened assertion ships an image with no
@@ -20,7 +22,9 @@ on:
       - 'kickstart/**'
       - 'kiwi/**'
       - 'assets/yum.repos.d/**'
+      - 'assets/pki/**'
       - 'scripts/check-fedora-excludes-consistency.sh'
+      - 'scripts/check-rpm-gpg-keys-not-expired.sh'
       - 'scripts/build-desktop-kmods.sh'
       - 'scripts/check-kmod-family-consistency.sh'
       - '.github/workflows/publish-desktop-kmods.yml'
@@ -30,7 +34,9 @@ on:
       - 'kickstart/**'
       - 'kiwi/**'
       - 'assets/yum.repos.d/**'
+      - 'assets/pki/**'
       - 'scripts/check-fedora-excludes-consistency.sh'
+      - 'scripts/check-rpm-gpg-keys-not-expired.sh'
       - 'scripts/build-desktop-kmods.sh'
       - 'scripts/check-kmod-family-consistency.sh'
       - '.github/workflows/publish-desktop-kmods.yml'
@@ -46,6 +52,8 @@ jobs:
         run: ./scripts/check-fedora-excludes-consistency.sh
       - name: Kmod family lists stay in sync
         run: ./scripts/check-kmod-family-consistency.sh
+      - name: RPM GPG keys are not expired
+        run: ./scripts/check-rpm-gpg-keys-not-expired.sh
       - name: Copilot GUI install stays in both kickstarts
         run: |
           for f in kickstart/azurelinux-desktop-live.ks kiwi/azl-install.ks.in; do

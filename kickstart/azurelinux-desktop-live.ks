@@ -117,6 +117,8 @@ repo --name=github-desktop --baseurl=https://mirror.mwt.me/shiftkey-desktop/rpm 
 # Cost 50 puts it in the same "fill the gaps" tier as Fedora proper.
 repo --name=rpmfusion-free --mirrorlist=https://mirrors.rpmfusion.org/mirrorlist?repo=free-fedora-45&arch=x86_64 --cost=50
 repo --name=rpmfusion-nonfree --mirrorlist=https://mirrors.rpmfusion.org/mirrorlist?repo=nonfree-fedora-45&arch=x86_64 --cost=50
+repo --name=rpmfusion-free-updates --mirrorlist=https://mirrors.rpmfusion.org/mirrorlist?repo=free-fedora-updates-released-45&arch=x86_64 --cost=50
+repo --name=rpmfusion-nonfree-updates --mirrorlist=https://mirrors.rpmfusion.org/mirrorlist?repo=nonfree-fedora-updates-released-45&arch=x86_64 --cost=50
 
 # --nocore: Azure Linux has no comps @core group that helps here.
 # GNOME and desktop packages come from Fedora 43.
