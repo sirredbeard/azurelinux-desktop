@@ -102,7 +102,7 @@ cirrus-audio-firmware-20261019-6.azl4.noarch
 cjson-1.7.19-2.fc45.x86_64
 cloud-utils-growpart-0.33-14.azl4.noarch
 cmark-lib-0.31.1-4.fc45.x86_64
-code-insiders-1.149.0-1796030519.el8.x86_64
+code-insiders-1.149.0-1796131147.el8.x86_64
 codec2-1.2.0-10.azl4.x86_64
 color-filesystem-1-39.azl4.noarch
 colord-1.4.8-5.azl4.x86_64
@@ -765,7 +765,7 @@ mesa-libGLU-9.0.3-10.azl4.x86_64
 mesa-libgbm-26.2.7-1.fc45.x86_64
 mesa-vulkan-drivers-26.2.7-1.fc45.x86_64
 microcode_ctl-2.1-71.1.azl4.x86_64
-microsoft-edge-canary-160.0.4436.0-1.x86_64
+microsoft-edge-canary-160.0.4437.0-1.x86_64
 mkpasswd-5.6.6-4.azl4.x86_64
 mobile-broadband-provider-info-20240407-7.fc45.noarch
 mokutil-0.7.2-5.azl4.x86_64
