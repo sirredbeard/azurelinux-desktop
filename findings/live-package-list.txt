@@ -38,7 +38,7 @@ authselect-libs-1.6.2-5.azl4.x86_64
 avahi-0.9~rc2-11.azl4.x86_64
 avahi-glib-0.9~rc2-11.azl4.x86_64
 avahi-libs-0.9~rc2-11.azl4.x86_64
-azure-cli-2.93.0-1.el9.x86_64
+azure-cli-2.94.0-1.el9.x86_64
 azurelinux-desktop-acpi-battery-kmod-6.18.64-1.1.azl4.x86_64
 azurelinux-desktop-asus-kmod-6.18.64-1.1.azl4.x86_64
 azurelinux-desktop-bluetooth-kmod-6.18.64-1.1.azl4.x86_64
@@ -62,7 +62,6 @@ azurelinux-desktop-system76-kmod-6.18.64-1.1.azl4.x86_64
 azurelinux-desktop-tablet-kmod-6.18.64-1.1.azl4.x86_64
 azurelinux-desktop-thinkpad-kmod-6.18.64-1.1.azl4.x86_64
 azurelinux-desktop-touchpad-kmod-6.18.64-1.1.azl4.x86_64
-azurelinux-desktop-typec-kmod-6.18.64-1.1.azl4.x86_64
 azurelinux-desktop-udl-kmod-6.18.64-1.1.azl4.x86_64
 azurelinux-desktop-usbeth-kmod-6.18.64-1.1.azl4.x86_64
 azurelinux-desktop-usbhid-kmod-6.18.64-1.1.azl4.x86_64
@@ -519,7 +518,7 @@ libcdio-paranoia-10.2+2.0.2-8.fc45.x86_64
 libchromaprint-1.6.1-2.fc45.x86_64
 libcloudproviders-0.3.6-5.azl4.x86_64
 libcom_err-1.47.4-2.fc45.x86_64
-libcue-2.4.2-2.fc45.x86_64
+libcue-2.4.4-1.fc45.x86_64
 libcurl-8.21.0-9.fc45.x86_64
 libdaemon-0.14-35.azl4.x86_64
 libdatrie-0.2.13-16.azl4.x86_64
@@ -766,7 +765,7 @@ mesa-libGLU-9.0.3-10.azl4.x86_64
 mesa-libgbm-26.2.7-1.fc45.x86_64
 mesa-vulkan-drivers-26.2.7-1.fc45.x86_64
 microcode_ctl-2.1-71.1.azl4.x86_64
-microsoft-edge-canary-160.0.4426.0-1.x86_64
+microsoft-edge-canary-160.0.4436.0-1.x86_64
 mkpasswd-5.6.6-4.azl4.x86_64
 mobile-broadband-provider-info-20240407-7.fc45.noarch
 mokutil-0.7.2-5.azl4.x86_64
@@ -1051,9 +1050,9 @@ systemd-udev-258.11-6.azl4.x86_64
 taglib-2.3.2-3.fc45.x86_64
 tar-1.35-9.azl4.x86_64
 tecla-51.0-1.fc45.x86_64
-tesseract-common-5.5.4-1.fc45.noarch
+tesseract-common-5.5.5-1.fc45.noarch
 tesseract-langpack-eng-4.1.0-13.fc45.noarch
-tesseract-libs-5.5.4-1.fc45.x86_64
+tesseract-libs-5.5.5-1.fc45.x86_64
 tesseract-tessdata-doc-4.1.0-13.fc45.noarch
 thermald-2.5.13-3.fc45.x86_64
 tinysparql-3.10.1-10.azl4.x86_64
