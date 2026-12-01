@@ -44,7 +44,6 @@ azurelinux-desktop-system76-kmod-6.18.64-1.1.azl4.x86_64
 azurelinux-desktop-tablet-kmod-6.18.64-1.1.azl4.x86_64
 azurelinux-desktop-thinkpad-kmod-6.18.64-1.1.azl4.x86_64
 azurelinux-desktop-touchpad-kmod-6.18.64-1.1.azl4.x86_64
-azurelinux-desktop-typec-kmod-6.18.64-1.1.azl4.x86_64
 azurelinux-desktop-udl-kmod-6.18.64-1.1.azl4.x86_64
 azurelinux-desktop-usbeth-kmod-6.18.64-1.1.azl4.x86_64
 azurelinux-desktop-usbhid-kmod-6.18.64-1.1.azl4.x86_64
