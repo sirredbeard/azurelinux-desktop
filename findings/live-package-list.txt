@@ -102,7 +102,7 @@ cirrus-audio-firmware-20261019-6.azl4.noarch
 cjson-1.7.19-2.fc45.x86_64
 cloud-utils-growpart-0.33-14.azl4.noarch
 cmark-lib-0.31.1-4.fc45.x86_64
-code-insiders-1.149.0-1796131147.el8.x86_64
+code-insiders-1.150.0-1796146114.el8.x86_64
 codec2-1.2.0-10.azl4.x86_64
 color-filesystem-1-39.azl4.noarch
 colord-1.4.8-5.azl4.x86_64
@@ -181,8 +181,8 @@ f2fs-tools-1.16.0-12.azl4.x86_64
 faad2-libs-2.11.4-1.fc45.x86_64
 fdk-aac-3.0.0-1.fc45.x86_64
 fedora-logos-42.0.1-6.fc45.noarch
-ffmpeg-9.0.2-3.fc45.x86_64
-ffmpeg-libs-9.0.2-3.fc45.x86_64
+ffmpeg-9.0.2-4.fc45.x86_64
+ffmpeg-libs-9.0.2-4.fc45.x86_64
 fftw-libs-double-3.3.10-19.azl4.x86_64
 fftw-libs-single-3.3.10-19.azl4.x86_64
 file-5.48-6.azl4.x86_64
@@ -302,7 +302,6 @@ google-noto-sans-vf-fonts-20251101-5.azl4.noarch
 google-noto-serif-vf-fonts-20251101-5.azl4.noarch
 gpg-pubkey-09dcefe2212f7881ee2058088da5774c35da9bf9-6a722999.(none)
 gpg-pubkey-2bc94fff7015a5f28f1537ad0cd9fed33135ce90-5e6fda74.(none)
-gpg-pubkey-2c6106201985b60e6c7ac87323f3d4ea75716059-63172e8a.(none)
 gpg-pubkey-3f3f907f2994f2a3037e2f317650c43bba3c3a2c-5eb88cc6.(none)
 gpg-pubkey-4e02a356a18314b00a481f067fc979028b1997c1-63f265a8.(none)
 gpg-pubkey-4f50a6114cd5c6976a7f1179655a4b02f577861e-6888bc98.(none)
@@ -338,10 +337,10 @@ gstreamer1-plugin-libav-1.28.9-1.fc45.x86_64
 gstreamer1-plugin-openh264-1.28.9-1.fc45.x86_64
 gstreamer1-plugins-bad-free-1.28.9-1.fc45.x86_64
 gstreamer1-plugins-bad-free-libs-1.28.9-1.fc45.x86_64
-gstreamer1-plugins-bad-freeworld-1.28.7-1.fc45.x86_64
+gstreamer1-plugins-bad-freeworld-1.28.9-1.fc45.x86_64
 gstreamer1-plugins-base-1.28.9-1.fc45.x86_64
 gstreamer1-plugins-good-1.28.9-1.fc45.x86_64
-gstreamer1-plugins-ugly-1.28.7-1.fc45.x86_64
+gstreamer1-plugins-ugly-1.28.9-1.fc45.x86_64
 gstreamer1-plugins-ugly-free-1.28.9-1.fc45.x86_64
 gtk-update-icon-cache-3.24.52-6.fc45.x86_64
 gtk-vnc2-1.5.0-6.fc45.x86_64
@@ -477,7 +476,7 @@ libatasmart-0.19-34.azl4.x86_64
 libatomic-16.2.1-3.fc45.x86_64
 libattr-2.6.0-5.azl4.x86_64
 libavc1394-0.5.4-28.fc45.x86_64
-libavdevice-9.0.2-3.fc45.x86_64
+libavdevice-9.0.2-4.fc45.x86_64
 libavif-1.3.0-7.fc45.x86_64
 libayatana-appindicator-gtk3-0.6.0-1.fc45.x86_64
 libayatana-ido-gtk3-0.10.4-8.fc45.x86_64
@@ -526,7 +525,7 @@ libdav1d-1.5.5-1.fc45.x86_64
 libdbusmenu-16.04.0-32.fc45.x86_64
 libdbusmenu-gtk3-16.04.0-32.fc45.x86_64
 libdc1394-2.2.7-10.fc45.x86_64
-libde265-1.1.2-1.fc45.x86_64
+libde265-1.1.3-1.fc45.x86_64
 libdecor-0.2.5-4.azl4.x86_64
 libdisplay-info-0.3.0-2.fc45.x86_64
 libdnf5-5.4.8.0-2.fc45.x86_64
@@ -567,7 +566,7 @@ libglvnd-glx-1.7.0-11.azl4.x86_64
 libglvnd-opengl-1.7.0-11.azl4.x86_64
 libgomp-16.2.1-3.fc45.x86_64
 libgpg-error-1.55-5.azl4.x86_64
-libgsf-1.14.60-8.azl4.x86_64
+libgsf-1.14.61-2.fc45.x86_64
 libgtop2-2.41.3-7.azl4.x86_64
 libgudev-238-11.azl4.x86_64
 libgusb-0.4.9-7.azl4.x86_64
@@ -576,6 +575,7 @@ libgxps-0.3.2-14.azl4.x86_64
 libhandy-1.8.3-16.fc45.x86_64
 libheif-1.23.7-1.fc45.x86_64
 libheif-ffmpeg-1.23.7-1.fc45.x86_64
+libheif-freeworld-1.23.7-1.fc45.x86_64
 libical-3.0.20-11.fc45.x86_64
 libical-glib-3.0.20-11.fc45.x86_64
 libicu-78.3-9.fc45.x86_64
@@ -757,15 +757,15 @@ malcontent-0.14.0-8.fc45.x86_64
 malcontent-libs-0.14.0-8.fc45.x86_64
 mdadm-4.3-12.azl4.x86_64
 memstrack-0.2.5-10.azl4.x86_64
-mesa-dri-drivers-26.2.7-1.fc45.x86_64
-mesa-filesystem-26.2.7-1.fc45.x86_64
-mesa-libEGL-26.2.7-1.fc45.x86_64
-mesa-libGL-26.2.7-1.fc45.x86_64
+mesa-dri-drivers-26.2.8-1.fc45.x86_64
+mesa-filesystem-26.2.8-1.fc45.x86_64
+mesa-libEGL-26.2.8-1.fc45.x86_64
+mesa-libGL-26.2.8-1.fc45.x86_64
 mesa-libGLU-9.0.3-10.azl4.x86_64
-mesa-libgbm-26.2.7-1.fc45.x86_64
-mesa-vulkan-drivers-26.2.7-1.fc45.x86_64
+mesa-libgbm-26.2.8-1.fc45.x86_64
+mesa-vulkan-drivers-26.2.8-1.fc45.x86_64
 microcode_ctl-2.1-71.1.azl4.x86_64
-microsoft-edge-canary-160.0.4437.0-1.x86_64
+microsoft-edge-canary-160.0.4438.0-1.x86_64
 mkpasswd-5.6.6-4.azl4.x86_64
 mobile-broadband-provider-info-20240407-7.fc45.noarch
 mokutil-0.7.2-5.azl4.x86_64
@@ -815,7 +815,7 @@ oo7-portal-0.7.3-3.fc45.x86_64
 open-vm-tools-13.1.0-9.fc45.x86_64
 open-vm-tools-desktop-13.1.0-9.fc45.x86_64
 openal-soft-1.24.2-10.fc45.x86_64
-openapv-libs-0.3.0.0-1.fc45.x86_64
+openapv-libs-1.1.3.0-1.fc45.x86_64
 opencore-amr-0.1.6-12.azl4.x86_64
 openjpeg-2.5.4-10.azl4.x86_64
 openldap-2.6.16-1.fc45.x86_64
@@ -996,8 +996,8 @@ rpm-plugin-audit-6.1.0-1.fc45.x86_64
 rpm-plugin-dbus-announce-6.1.0-1.fc45.x86_64
 rpm-plugin-selinux-6.1.0-1.fc45.x86_64
 rpm-sequoia-1.10.3-2.azl4.x86_64
-rpmfusion-free-appstream-data-45-1.fc45.noarch
-rpmfusion-nonfree-appstream-data-45-1.fc45.noarch
+rpmfusion-free-appstream-data-45-2.fc45.noarch
+rpmfusion-nonfree-appstream-data-45-2.fc45.noarch
 rtkit-0.14-2.fc45.x86_64
 rubberband-libs-4.0.0-6.fc45.x86_64
 samba-client-libs-4.23.13-3.azl4.x86_64
@@ -1094,6 +1094,7 @@ volume_key-libs-0.3.12-31.azl4.x86_64
 vte-profile-0.84.1-1.fc45.x86_64
 vte291-0.84.1-1.fc45.x86_64
 vulkan-loader-1.4.341.0-4.azl4.x86_64
+vvdec-libs-3.2.0-1.fc45.x86_64
 vvenc-libs-1.14.0-1.fc45.x86_64
 wavpack-5.9.0-3.fc45.x86_64
 wcurl-2026.01.05-3.fc45.noarch
