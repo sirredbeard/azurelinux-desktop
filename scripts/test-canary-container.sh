@@ -291,6 +291,31 @@ grep -Fxq 'StartupWMClass=org.azurelinux.PowerShell' /usr/share/applications/org
             exit 1
         }
     done
+    # An expired key in a shipped file is imported into the rpmdb and
+    # dnf5 then removes it on the first transaction, with a warning
+    # that reads like a broken repo. Import each file into a scratch
+    # rpmdb: rpm prints an expired-certificate warning for an expired
+    # key and nothing for a valid one.
+    key_db="$(mktemp -d)"
+    for key in \
+        RPM-GPG-KEY-fedora-45-primary \
+        RPM-GPG-KEY-microsoft \
+        RPM-GPG-KEY-githubcli \
+        RPM-GPG-KEY-shiftkey-desktop \
+        RPM-GPG-KEY-rpmfusion-free-fedora-2020 \
+        RPM-GPG-KEY-rpmfusion-nonfree-fedora-2020 \
+        RPM-GPG-KEY-azurelinux-desktop
+    do
+        import_out="$(rpm --dbpath "$key_db" --import "/etc/pki/rpm-gpg/$key" 2>&1)" || {
+            echo "error: could not import $key" >&2
+            exit 1
+        }
+        if printf '%s' "$import_out" | grep -qi 'expired'; then
+            echo "error: $key contains an expired key" >&2
+            exit 1
+        fi
+    done
+    rm -rf "$key_db"
     echo
     echo '=== GitHub Copilot GUI system-git override ==='
     test -f /etc/environment.d/50-azurelinux-desktop-github-copilot.conf

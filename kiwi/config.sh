@@ -457,6 +457,8 @@ dnf5 download \
     --repofrompath=github-desktop,https://mirror.mwt.me/shiftkey-desktop/rpm \
     --repofrompath=rpmfusion-free,https://download1.rpmfusion.org/free/fedora/releases/45/Everything/x86_64/os/ \
     --repofrompath=rpmfusion-nonfree,https://download1.rpmfusion.org/nonfree/fedora/releases/45/Everything/x86_64/os/ \
+    --repofrompath=rpmfusion-free-updates,https://download1.rpmfusion.org/free/fedora/updates/45/x86_64/ \
+    --repofrompath=rpmfusion-nonfree-updates,https://download1.rpmfusion.org/nonfree/fedora/updates/45/x86_64/ \
     --setopt=azl-base.cost=1 \
     --setopt=azl-microsoft.cost=1 \
     --setopt=azl-desktop-kmods.cost=1 \
@@ -469,6 +471,8 @@ dnf5 download \
     --setopt=fedora45-updates.cost=50 \
     --setopt=rpmfusion-free.cost=50 \
     --setopt=rpmfusion-nonfree.cost=50 \
+    --setopt=rpmfusion-free-updates.cost=50 \
+    --setopt=rpmfusion-nonfree-updates.cost=50 \
     --setopt=azl-base.excludepkgs="$AZL_BASE_EXCLUDES" \
     --setopt=azl-microsoft.excludepkgs="$AZL_MICROSOFT_EXCLUDES" \
     --setopt=ms-prod.excludepkgs="$MS_PROD_EXCLUDES" \
@@ -477,6 +481,7 @@ dnf5 download \
     --repo=azl-base --repo=azl-microsoft --repo=azl-desktop-kmods --repo=fedora45 --repo=fedora45-updates \
     --repo=ms-prod --repo=vscode --repo=edge-canary --repo=gh-cli --repo=github-desktop \
     --repo=rpmfusion-free --repo=rpmfusion-nonfree \
+    --repo=rpmfusion-free-updates --repo=rpmfusion-nonfree-updates \
     --resolve \
     --alldeps \
     --destdir="$OFFLINE_REPO" \
