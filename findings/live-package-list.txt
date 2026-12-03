@@ -102,7 +102,7 @@ cirrus-audio-firmware-20261019-6.azl4.noarch
 cjson-1.7.19-2.fc45.x86_64
 cloud-utils-growpart-0.33-14.azl4.noarch
 cmark-lib-0.31.1-4.fc45.x86_64
-code-insiders-1.150.0-1796146114.el8.x86_64
+code-insiders-1.150.0-1796189988.el8.x86_64
 codec2-1.2.0-10.azl4.x86_64
 color-filesystem-1-39.azl4.noarch
 colord-1.4.8-5.azl4.x86_64
@@ -202,7 +202,7 @@ fmt-12.1.0-3.fc45.x86_64
 fontconfig-2.17.0-6.azl4.x86_64
 fonts-filesystem-2.0.5-26.azl4.noarch
 freeglut-3.8.0-4.azl4.x86_64
-freerdp-libs-3.33.1-1.fc45.x86_64
+freerdp-libs-3.34.1-1.fc45.x86_64
 freetype-2.14.3-3.fc45.x86_64
 fribidi-1.0.17-4.azl4.x86_64
 fuse-2.9.9-27.azl4.x86_64
@@ -430,7 +430,7 @@ keyutils-libs-1.6.3-8.fc45.x86_64
 kmod-34.2-5.azl4.x86_64
 kmod-libs-34.2-5.azl4.x86_64
 kpartx-0.11.1-5.azl4.x86_64
-krb5-libs-1.22.3-1.fc45.x86_64
+krb5-libs-1.22.3-2.azl4.x86_64
 lame-libs-3.100-23.azl4.x86_64
 langpacks-core-en-4.2-8.azl4.noarch
 langpacks-en-4.2-8.azl4.noarch
@@ -714,7 +714,7 @@ libwayland-egl-1.26.0-6.azl4.x86_64
 libwayland-server-1.26.0-6.azl4.x86_64
 libwbclient-4.23.13-3.azl4.x86_64
 libwebp-1.6.0-6.azl4.x86_64
-libwinpr-3.33.1-1.fc45.x86_64
+libwinpr-3.34.1-1.fc45.x86_64
 libxcb-1.17.0-9.azl4.x86_64
 libxcrypt-4.5.2-5.azl4.x86_64
 libxcvt-0.1.2-13.azl4.x86_64
@@ -765,7 +765,7 @@ mesa-libGLU-9.0.3-10.azl4.x86_64
 mesa-libgbm-26.2.8-1.fc45.x86_64
 mesa-vulkan-drivers-26.2.8-1.fc45.x86_64
 microcode_ctl-2.1-71.1.azl4.x86_64
-microsoft-edge-canary-160.0.4438.0-1.x86_64
+microsoft-edge-canary-160.0.4440.0-1.x86_64
 mkpasswd-5.6.6-4.azl4.x86_64
 mobile-broadband-provider-info-20240407-7.fc45.noarch
 mokutil-0.7.2-5.azl4.x86_64
@@ -995,7 +995,7 @@ rpm-libs-6.1.0-1.fc45.x86_64
 rpm-plugin-audit-6.1.0-1.fc45.x86_64
 rpm-plugin-dbus-announce-6.1.0-1.fc45.x86_64
 rpm-plugin-selinux-6.1.0-1.fc45.x86_64
-rpm-sequoia-1.10.3-2.azl4.x86_64
+rpm-sequoia-1.10.3-2.fc45.x86_64
 rpmfusion-free-appstream-data-45-2.fc45.noarch
 rpmfusion-nonfree-appstream-data-45-2.fc45.noarch
 rtkit-0.14-2.fc45.x86_64
@@ -1048,7 +1048,7 @@ systemd-shared-258.11-6.azl4.x86_64
 systemd-sysusers-258.11-6.azl4.x86_64
 systemd-udev-258.11-6.azl4.x86_64
 taglib-2.3.2-3.fc45.x86_64
-tar-1.35-9.azl4.x86_64
+tar-1.35-13.azl4.x86_64
 tecla-51.0-1.fc45.x86_64
 tesseract-common-5.5.5-1.fc45.noarch
 tesseract-langpack-eng-4.1.0-13.fc45.noarch
