@@ -221,7 +221,7 @@ kexec-tools-2.0.32-4.azl4.x86_64
 keyutils-libs-1.6.3-6.azl4.x86_64
 kmod-34.2-5.azl4.x86_64
 kmod-libs-34.2-5.azl4.x86_64
-krb5-libs-1.22.2-9.azl4.x86_64
+krb5-libs-1.22.3-2.azl4.x86_64
 langtable-0.0.71-2.azl4.noarch
 lcms2-2.16-9.azl4.x86_64
 libX11-1.8.14-1.azl4.x86_64
@@ -492,7 +492,7 @@ systemd-resolved-258.11-6.azl4.x86_64
 systemd-shared-258.11-6.azl4.x86_64
 systemd-sysusers-258.11-6.azl4.x86_64
 systemd-udev-258.11-6.azl4.x86_64
-tar-1.35-9.azl4.x86_64
+tar-1.35-13.azl4.x86_64
 teamd-1.32-15.azl4.x86_64
 tmux-3.7c-2.azl4.x86_64
 tpm2-tss-4.1.5-1.azl4.x86_64
