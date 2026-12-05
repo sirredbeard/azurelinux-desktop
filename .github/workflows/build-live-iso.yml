@@ -633,6 +633,16 @@ jobs:
           DCONF
           dconf update
 
+          # The shared kickstart stages the live-session dconf drop-in
+          # (10-azl-live-session: screen lock off, idle delay 0) for the
+          # live ISO, where never locking is the right call. A disk image
+          # is an installed system with a real account, so it must not
+          # carry that file (issue #92). This %post runs after the shared
+          # kickstart's %post sections, so removing the file here and
+          # recompiling the database keeps it out of the disk image.
+          rm -f /etc/dconf/db/local.d/10-azl-live-session
+          dconf update
+
           # Apply the live session's GNOME Software behavior persistently.
           # Software remains available on demand, but it does not launch or
           # download updates in the background for the passwordless account.
