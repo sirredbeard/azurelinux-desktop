@@ -406,9 +406,10 @@ grep -Fxq 'StartupWMClass=org.azurelinux.PowerShell' /usr/share/applications/org
 
 # The GLib unix-signal compat shim (issue #91) has to restore the
 # names firewalld needs, in this rootfs, with these package versions.
+# Probe with -sP, the flags in firewalld's shebang.
 {
     echo '=== GLib unix-signal compat shim (issue #91) ==='
-    python3 -c 'import gi; gi.require_version("GLib", "2.0"); from gi.repository import GLib; assert hasattr(GLib, "unix_signal_add"), "GLib.unix_signal_add missing"; assert hasattr(GLib, "unix_signal_add_full"), "GLib.unix_signal_add_full missing"'
+    python3 -sP -c 'import gi; gi.require_version("GLib", "2.0"); from gi.repository import GLib; assert hasattr(GLib, "unix_signal_add"), "GLib.unix_signal_add missing"; assert hasattr(GLib, "unix_signal_add_full"), "GLib.unix_signal_add_full missing"'
     echo 'OK: GLib.unix_signal_add and GLib.unix_signal_add_full present'
 } | tee "$LOG_DIR/glib-unix-compat.log"
 

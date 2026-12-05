@@ -939,10 +939,12 @@ dconf update || true
 # GLib.unix_signal_add_full. The shim restores the pre-split names at
 # Python startup. Remove it when the image's PyGObject reaches
 # 3.55.3. See findings/firewalld-glib-unix-signal.md.
-purelib="$(python3 -c 'import sysconfig; print(sysconfig.get_path("purelib"))')"
-mkdir -p "$purelib"
+# Install into the system site-packages (the rpm_prefix scheme, Fedora's
+# python3_sitelib). The default purelib is /usr/local, which python
+# drops from sys.path under -s, and firewalld runs as python3 -sP.
+sitelib="$(python3 -c 'import sysconfig; print(sysconfig.get_path("purelib", "rpm_prefix"))')"
 install -m 0644 "$ASSETS"/python/sitecustomize.py \
-    "$purelib/sitecustomize.py"
+    "$sitelib/sitecustomize.py"
 
 # GDM login-screen logo: same override as kiwi/azl-install.ks.in. Autologin
 # skips the greeter on live boots; logout and non-autologin disk boots still

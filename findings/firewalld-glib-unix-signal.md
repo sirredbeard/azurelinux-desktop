@@ -38,14 +38,47 @@ In a fedora:45 aarch64 container with the exact shipped mix (glib2-2.90.1-1.fc45
 
 - Ship `assets/python/sitecustomize.py`. Python imports `sitecustomize` at startup, and the file mirrors upstream MR 492: it copies the missing GLibUnix functions and types onto GLib under their pre-split names, and adds the explicit `unix_signal_add_full = GLibUnix.signal_add` alias. It no-ops when the names already exist, and it is wrapped so a failure never breaks Python startup.
 - This is the only delivery layer available. PyGObject 3.54's overrides directory is a fixed package path, and there is no PYGI_OVERRIDES_PATH before 3.55.
-- Staged by every image path: the live kickstart %post (which also covers the disk images), the KIWI install template's %post --nochroot, and the canary Dockerfile. Each install resolves the target python's `sysconfig` purelib instead of hardcoding it, except the KIWI --nochroot block, where the target python cannot run and the purelib is staged by glob. Azure python's purelib is `/usr/local/lib/python3.14/site-packages`, verified in the container repro.
+- Staged by every image path: the live kickstart %post (which also covers the disk images), the KIWI install template's chroot %post, and the canary Dockerfile. Each one asks the target python for the system site-packages with `sysconfig.get_path("purelib", "rpm_prefix")`. On Azure python that is `/usr/lib/python3.14/site-packages`, Fedora's `python3_sitelib`, owned by python3-libs.
 - The canary pkglist gains firewalld and python3-gobject-base, and `scripts/test-canary-container.sh` probes that both names exist at runtime.
 - `scripts/check-glib-unix-compat.sh` guards the staging in the Packaging Checks workflow.
 - Removal condition: delete the shim, the installs, and the guard when the image's PyGObject reaches 3.55.3 or later. The shim no-ops on its own once the names exist, so leaving it in place past that point is harmless but pointless.
 
+## First fix never loaded (issue #98)
+
+- The first version installed the shim into the default `sysconfig` purelib, `/usr/local/lib/python3.14/site-packages`. That is wrong for firewalld.
+- `/usr/sbin/firewalld` starts with `#!/usr/bin/python3 -sP`. Azure python carries Fedora's site.py change, so `/usr/local` site-packages is only added when user site is on, and `-s` turns it off. It is also skipped when the directory is missing.
+- The KIWI --nochroot glob `/mnt/sysroot/usr/local/lib/python3.*` matched nothing on a fresh target, so installed systems never got the file at all.
+- The canary probe ran plain `python3 -c`, which still sees `/usr/local`, so CI passed while firewalld kept dying.
+- Python documents `sitecustomize` as a file the admin drops in site-packages (docs.python.org `site` module). Debian ships its system hook the same way. The system site-packages is on `sys.path` under `-s`, `-sP`, `-I`, and `-E`. Only `-S` skips it, and firewalld does not use that.
+
+Probe in an aarch64 installroot with the shipped mix, shim at `/usr/local`:
+
+```
+flags[]: ['/usr/local/lib/python3.14/site-packages'] True True
+flags[-s]: [] False False
+flags[-sP]: [] False False
+== firewalld server import path:
+fallback
+```
+
+Same root, shim at the `rpm_prefix` site-packages, real firewalld in a privileged container:
+
+```
+== firewalld without shim:
+exit=0
+== firewalld with shim:
+exit=124 (still running at timeout, reached mainloop)
+== -sP probe (canary command)
+OK
+rpmV-clean
+```
+
+- The canary probe now runs `python3 -sP -c`, the same flags as firewalld.
+- `scripts/check-glib-unix-compat.sh` now fails if any path stages under `/usr/local` or does not use `rpm_prefix`.
+
 ## Local proof
 
-Same container, same shipped mix, shim installed into the RPM python's purelib:
+Same container, same shipped mix, shim installed into the system site-packages:
 
 - All of `unix_signal_add`, `unix_signal_add_full`, `unix_open_pipe`, `unix_set_fd_nonblocking`, `unix_fd_add_full`, `unix_signal_source_new`, `UnixPipe`, and `UnixPipeEnd` are present on GLib.
 - Both signal calls return a source id > 0.
