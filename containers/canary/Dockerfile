@@ -99,9 +99,9 @@ RUN --mount=type=secret,id=github_token,required=false \
         "$ROOTFS/etc/dconf/db/local.d/00-azl-desktop-defaults"; \
     install -Dm0644 /opt/azl-desktop-assets/dconf/profile/user \
         "$ROOTFS/etc/dconf/profile/user"; \
-    purelib="$(chroot "$ROOTFS" python3 -c 'import sysconfig; print(sysconfig.get_path("purelib"))')"; \
-    install -Dm0644 /opt/azl-desktop-assets/python/sitecustomize.py \
-        "$ROOTFS$purelib/sitecustomize.py"; \
+    sitelib="$(chroot "$ROOTFS" python3 -c 'import sysconfig; print(sysconfig.get_path("purelib", "rpm_prefix"))')"; \
+    install -m0644 /opt/azl-desktop-assets/python/sitecustomize.py \
+        "$ROOTFS$sitelib/sitecustomize.py"; \
     chroot "$ROOTFS" dconf update; \
     test -s "$ROOTFS/etc/dconf/db/local"; \
     tar -xzf /tmp/thirdparty/copilot-linux-x64.tar.gz -C "$ROOTFS/usr/local/bin" copilot; \

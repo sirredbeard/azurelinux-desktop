@@ -406,10 +406,17 @@ grep -Fxq 'StartupWMClass=org.azurelinux.PowerShell' /usr/share/applications/org
 
 # The GLib unix-signal compat shim (issue #91) has to restore the
 # names firewalld needs, in this rootfs, with these package versions.
+# Probe with -sP, the flags in firewalld's shebang.
 {
     echo '=== GLib unix-signal compat shim (issue #91) ==='
-    python3 -c 'import gi; gi.require_version("GLib", "2.0"); from gi.repository import GLib; assert hasattr(GLib, "unix_signal_add"), "GLib.unix_signal_add missing"; assert hasattr(GLib, "unix_signal_add_full"), "GLib.unix_signal_add_full missing"'
-    echo 'OK: GLib.unix_signal_add and GLib.unix_signal_add_full present'
+    python3 -sP /usr/local/bin/test-glib-unix-signals.py
+    # Track Azure Linux: the shim is only needed while its PyGObject is
+    # older than the release that carries the upstream GLib wrappers.
+    pygobject="$(rpm -q --qf '%{VERSION}' python3-gobject-base)"
+    echo "python3-gobject-base $pygobject"
+    if [ "$(printf '%s\n3.55.3\n' "$pygobject" | sort -V | sed -n 1p)" = 3.55.3 ]; then
+        echo 'NOTE: PyGObject now has the GLib unix wrappers, remove the shim (findings/firewalld-glib-unix-signal.md)'
+    fi
 } | tee "$LOG_DIR/glib-unix-compat.log"
 
 flatpak remote-add --system --if-not-exists flathub \
