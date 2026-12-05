@@ -2362,11 +2362,12 @@ ${PSMOUSE_DESC}
 ${PSMOUSE_ML_MODULES}
 ML"$'\n'
         INSTALL_SECTION+="install -Dpm 0644 /dev/stdin %{buildroot}%{_sysconfdir}/modprobe.d/azurelinux-desktop-psmouse.conf <<'MP'
-# Prefer SMBus+RMI when the pad advertises InterTouch. Safe on VMs:
-# non-Synaptics PS/2 mice never hit this path. softdep keeps order if
-# something else pulls psmouse first.
+# Force SMBus InterTouch for Synaptics pads. Without the force, the
+# compiled-in default engages InterTouch only for PNP IDs on the
+# kernel allowlist; unlisted pads stay in PS/2 mode. No load-order
+# forcing: the kernel tolerates late adapters and drivers (notifier
+# rescan, modalias autoload), and modules-load.d loads the chain.
 options psmouse synaptics_intertouch=1
-softdep psmouse pre: rmi_core rmi_smbus
 MP"$'\n'
         # Initramfs: the whole InterTouch chain has to be in the
         # initramfs, confs included. psmouse loads early there, and the

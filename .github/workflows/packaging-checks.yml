@@ -9,7 +9,11 @@ name: Packaging Checks
 # workflow matrix and validation set, and the conf-only sets,
 # checked by scripts/check-kmod-family-consistency.sh), and that no
 # vendored RPM GPG key in assets/pki/rpm-gpg is expired (checked by
-# scripts/check-rpm-gpg-keys-not-expired.sh).
+# scripts/check-rpm-gpg-keys-not-expired.sh), and that the Synaptics
+# InterTouch packaging chain (modprobe.d force, RMI F11/F12 build,
+# initramfs inclusion, depmod) stays intact (source-level, checked
+# by scripts/check-rmi-intertouch-chain.sh; the same script checks
+# built module trees where they exist).
 # Drift in any one reproduces a shipped defect: a split
 # version-locked family deadlocks dnf upgrade, a lost
 # --nosignature or a softened assertion ships an image with no
@@ -27,6 +31,7 @@ on:
       - 'scripts/check-rpm-gpg-keys-not-expired.sh'
       - 'scripts/build-desktop-kmods.sh'
       - 'scripts/check-kmod-family-consistency.sh'
+      - 'scripts/check-rmi-intertouch-chain.sh'
       - '.github/workflows/publish-desktop-kmods.yml'
       - '.github/workflows/packaging-checks.yml'
   push:
@@ -39,6 +44,7 @@ on:
       - 'scripts/check-rpm-gpg-keys-not-expired.sh'
       - 'scripts/build-desktop-kmods.sh'
       - 'scripts/check-kmod-family-consistency.sh'
+      - 'scripts/check-rmi-intertouch-chain.sh'
       - '.github/workflows/publish-desktop-kmods.yml'
       - '.github/workflows/packaging-checks.yml'
   workflow_dispatch:
@@ -52,6 +58,8 @@ jobs:
         run: ./scripts/check-fedora-excludes-consistency.sh
       - name: Kmod family lists stay in sync
         run: ./scripts/check-kmod-family-consistency.sh
+      - name: RMI InterTouch chain stays intact
+        run: ./scripts/check-rmi-intertouch-chain.sh
       - name: RPM GPG keys are not expired
         run: ./scripts/check-rpm-gpg-keys-not-expired.sh
       - name: Copilot GUI install stays in both kickstarts
