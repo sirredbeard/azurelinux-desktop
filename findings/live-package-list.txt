@@ -123,7 +123,7 @@ cryptsetup-libs-2.8.7-2.azl4.x86_64
 cups-filesystem-2.4.19-7.azl4.noarch
 cups-libs-2.4.19-7.azl4.x86_64
 cups-pk-helper-0.2.7-13.fc45.x86_64
-curl-8.21.0-10.fc45.x86_64
+curl-8.15.0-18.azl4.x86_64
 cyrus-sasl-lib-2.1.28-36.azl4.x86_64
 dbus-1.16.2-2.azl4.x86_64
 dbus-broker-37-5.azl4.x86_64
@@ -517,7 +517,7 @@ libchromaprint-1.6.1-2.fc45.x86_64
 libcloudproviders-0.3.6-5.azl4.x86_64
 libcom_err-1.47.4-2.fc45.x86_64
 libcue-2.4.4-1.fc45.x86_64
-libcurl-minimal-8.21.0-10.fc45.x86_64
+libcurl-8.15.0-18.azl4.x86_64
 libdaemon-0.14-35.azl4.x86_64
 libdatrie-0.2.13-16.azl4.x86_64
 libdav1d-1.5.5-1.fc45.x86_64
