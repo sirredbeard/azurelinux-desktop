@@ -102,7 +102,7 @@ cirrus-audio-firmware-20261019-6.azl4.noarch
 cjson-1.7.19-2.fc45.x86_64
 cloud-utils-growpart-0.33-14.azl4.noarch
 cmark-lib-0.31.1-4.fc45.x86_64
-code-insiders-1.150.0-1796319482.el8.x86_64
+code-insiders-1.150.0-1796405814.el8.x86_64
 codec2-1.2.0-10.azl4.x86_64
 color-filesystem-1-39.azl4.noarch
 colord-1.4.8-5.azl4.x86_64
@@ -123,7 +123,7 @@ cryptsetup-libs-2.8.7-2.azl4.x86_64
 cups-filesystem-2.4.19-7.azl4.noarch
 cups-libs-2.4.19-7.azl4.x86_64
 cups-pk-helper-0.2.7-13.fc45.x86_64
-curl-8.21.0-9.fc45.x86_64
+curl-8.21.0-10.fc45.x86_64
 cyrus-sasl-lib-2.1.28-36.azl4.x86_64
 dbus-1.16.2-2.azl4.x86_64
 dbus-broker-37-5.azl4.x86_64
@@ -142,9 +142,9 @@ device-mapper-persistent-data-1.3.3-1.azl4.x86_64
 diffutils-3.12-6.azl4.x86_64
 djvulibre-libs-3.5.30-2.fc45.x86_64
 dmidecode-3.6-10.azl4.x86_64
-dnf5-5.4.8.0-2.fc45.x86_64
-dnf5daemon-server-5.4.8.0-2.fc45.x86_64
-dnf5daemon-server-polkit-5.4.8.0-2.fc45.noarch
+dnf5-5.4.9.0-1.fc45.x86_64
+dnf5daemon-server-5.4.9.0-1.fc45.x86_64
+dnf5daemon-server-polkit-5.4.9.0-1.fc45.noarch
 dns-root-data-2026260100-5.azl4.noarch
 dosfstools-4.2-19.azl4.x86_64
 dracut-107-11.azl4.x86_64
@@ -236,7 +236,7 @@ giflib-5.2.2-14.azl4.x86_64
 git-2.56.1-6.azl4.x86_64
 git-core-2.56.1-6.azl4.x86_64
 git-core-doc-2.56.1-6.azl4.noarch
-github-1.6.1-1.x86_64
+github-1.6.2-1.x86_64
 github-desktop-3.4.12.linux1-1.x86_64
 gjs-1.90.2-1.fc45.x86_64
 glib-networking-2.80.1-8.azl4.x86_64
@@ -509,8 +509,7 @@ libcanberra-backend-gstreamer-0.30-52.fc45.x86_64
 libcanberra-backend-pulse-0.30-52.fc45.x86_64
 libcanberra-gtk3-0.30-52.fc45.x86_64
 libcap-2.76-9.azl4.x86_64
-libcap-ng-0.9.6-5.azl4.x86_64
-libcap-ng-python3-0.9.6-5.azl4.x86_64
+libcap-ng-1.0-1.fc45.x86_64
 libcbor-0.14.0-3.fc45.x86_64
 libcdio-2.1.0-18.azl4.x86_64
 libcdio-paranoia-10.2+2.0.2-8.fc45.x86_64
@@ -518,7 +517,7 @@ libchromaprint-1.6.1-2.fc45.x86_64
 libcloudproviders-0.3.6-5.azl4.x86_64
 libcom_err-1.47.4-2.fc45.x86_64
 libcue-2.4.4-1.fc45.x86_64
-libcurl-8.21.0-9.fc45.x86_64
+libcurl-minimal-8.21.0-10.fc45.x86_64
 libdaemon-0.14-35.azl4.x86_64
 libdatrie-0.2.13-16.azl4.x86_64
 libdav1d-1.5.5-1.fc45.x86_64
@@ -528,11 +527,11 @@ libdc1394-2.2.7-10.fc45.x86_64
 libde265-1.1.3-1.fc45.x86_64
 libdecor-0.2.5-4.azl4.x86_64
 libdisplay-info-0.3.0-2.fc45.x86_64
-libdnf5-5.4.8.0-2.fc45.x86_64
-libdnf5-cli-5.4.8.0-2.fc45.x86_64
-libdnf5-plugin-appstream-5.4.8.0-2.fc45.x86_64
-libdnf5-plugin-expired-pgp-keys-5.4.8.0-2.fc45.x86_64
-libdnf5-plugin-systemd-inhibit-5.4.8.0-2.fc45.x86_64
+libdnf5-5.4.9.0-1.fc45.x86_64
+libdnf5-cli-5.4.9.0-1.fc45.x86_64
+libdnf5-plugin-appstream-5.4.9.0-1.fc45.x86_64
+libdnf5-plugin-expired-pgp-keys-5.4.9.0-1.fc45.x86_64
+libdnf5-plugin-systemd-inhibit-5.4.9.0-1.fc45.x86_64
 libdovi-3.3.2-4.fc45.x86_64
 libdrm-2.4.134-5.azl4.x86_64
 libdvdnav-6.1.1-14.azl4.x86_64
@@ -615,7 +614,6 @@ libnetfilter_conntrack-1.1.1-4.azl4.x86_64
 libnfnetlink-1.0.1-34.azl4.x86_64
 libnftnl-1.2.9-5.azl4.x86_64
 libnghttp2-1.69.0-6.fc45.x86_64
-libnghttp3-1.19.0-1.fc45.x86_64
 libnice-0.1.22-12.azl4.x86_64
 libnl3-3.12.0-5.azl4.x86_64
 libnma-common-1.10.6-12.fc45.noarch
@@ -658,7 +656,7 @@ libselinux-3.9-8.azl4.x86_64
 libselinux-utils-3.9-8.azl4.x86_64
 libsemanage-3.9-7.azl4.x86_64
 libsepol-3.9-5.azl4.x86_64
-libshaderc-2026.2-3.fc45.x86_64
+libshaderc-2026.4-2.fc45.x86_64
 libshout-2.4.6-12.azl4.x86_64
 libsigc++30-3.6.0-10.azl4.x86_64
 libsmartcols-2.41.6-2.azl4.x86_64
@@ -765,7 +763,7 @@ mesa-libGLU-9.0.3-10.azl4.x86_64
 mesa-libgbm-26.2.8-1.fc45.x86_64
 mesa-vulkan-drivers-26.2.8-1.fc45.x86_64
 microcode_ctl-2.1-71.1.azl4.x86_64
-microsoft-edge-canary-160.0.4442.0-1.x86_64
+microsoft-edge-canary-160.0.4443.0-1.x86_64
 mkpasswd-5.6.6-4.azl4.x86_64
 mobile-broadband-provider-info-20240407-7.fc45.noarch
 mokutil-0.7.2-5.azl4.x86_64
@@ -1094,7 +1092,7 @@ volume_key-libs-0.3.12-31.azl4.x86_64
 vte-profile-0.84.1-1.fc45.x86_64
 vte291-0.84.1-1.fc45.x86_64
 vulkan-loader-1.4.341.0-4.azl4.x86_64
-vvdec-libs-3.2.0-1.fc45.x86_64
+vvdec-libs-3.3.0-4.fc45.x86_64
 vvenc-libs-1.14.0-1.fc45.x86_64
 wavpack-5.9.0-3.fc45.x86_64
 wcurl-2026.01.05-3.fc45.noarch
@@ -1110,7 +1108,7 @@ wireless-regdb-2026.09.03-5.azl4.noarch
 wireplumber-0.5.19-1.fc45.x86_64
 wireplumber-libs-0.5.19-1.fc45.x86_64
 wl-clipboard-2.3.0-2.fc45.x86_64
-wpa_supplicant-2.12-1.fc45.x86_64
+wpa_supplicant-2.12.1-1.fc45.x86_64
 wsdd-0.8-8.azl4.noarch
 x264-libs-0.165-10.20250608gitb35605ac.fc45.x86_64
 x265-libs-4.3-1.fc45.x86_64
