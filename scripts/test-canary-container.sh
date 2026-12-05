@@ -404,6 +404,14 @@ grep -Fxq 'StartupWMClass=org.azurelinux.PowerShell' /usr/share/applications/org
         | grep -F 'com.github.sirredbeard.copilot-desktop-gtk'
 } | tee "$LOG_DIR/copilot-flatpak-remote.log"
 
+# The GLib unix-signal compat shim (issue #91) has to restore the
+# names firewalld needs, in this rootfs, with these package versions.
+{
+    echo '=== GLib unix-signal compat shim (issue #91) ==='
+    python3 -c 'import gi; gi.require_version("GLib", "2.0"); from gi.repository import GLib; assert hasattr(GLib, "unix_signal_add"), "GLib.unix_signal_add missing"; assert hasattr(GLib, "unix_signal_add_full"), "GLib.unix_signal_add_full missing"'
+    echo 'OK: GLib.unix_signal_add and GLib.unix_signal_add_full present'
+} | tee "$LOG_DIR/glib-unix-compat.log"
+
 flatpak remote-add --system --if-not-exists flathub \
     https://dl.flathub.org/repo/flathub.flatpakrepo
 if flatpak install --system --noninteractive -y flathub \

@@ -13,9 +13,11 @@ name: Packaging Checks
 # InterTouch packaging chain (modprobe.d force, RMI F11/F12 build,
 # initramfs inclusion, depmod) stays intact (source-level, checked
 # by scripts/check-rmi-intertouch-chain.sh; the same script checks
-# built module trees where they exist), and that the live-session
+# built module trees where they exist), that the live-session
 # dconf drop-in stays off disk images (checked by
-# scripts/check-live-session-disk-gate.sh).
+# scripts/check-live-session-disk-gate.sh), and that the GLib
+# unix-signal compat shim is staged by every image path (checked by
+# scripts/check-glib-unix-compat.sh).
 # Drift in any one reproduces a shipped defect: a split
 # version-locked family deadlocks dnf upgrade, a lost
 # --nosignature or a softened assertion ships an image with no
@@ -33,6 +35,10 @@ on:
       - 'scripts/check-rpm-gpg-keys-not-expired.sh'
       - 'scripts/check-live-session-disk-gate.sh'
       - '.github/workflows/build-live-iso.yml'
+      - 'scripts/check-glib-unix-compat.sh'
+      - 'scripts/test-canary-container.sh'
+      - 'assets/python/**'
+      - 'containers/**'
       - 'scripts/build-desktop-kmods.sh'
       - 'scripts/check-kmod-family-consistency.sh'
       - 'scripts/check-rmi-intertouch-chain.sh'
@@ -48,6 +54,10 @@ on:
       - 'scripts/check-rpm-gpg-keys-not-expired.sh'
       - 'scripts/check-live-session-disk-gate.sh'
       - '.github/workflows/build-live-iso.yml'
+      - 'scripts/check-glib-unix-compat.sh'
+      - 'scripts/test-canary-container.sh'
+      - 'assets/python/**'
+      - 'containers/**'
       - 'scripts/build-desktop-kmods.sh'
       - 'scripts/check-kmod-family-consistency.sh'
       - 'scripts/check-rmi-intertouch-chain.sh'
@@ -70,6 +80,8 @@ jobs:
         run: ./scripts/check-rpm-gpg-keys-not-expired.sh
       - name: Live-session drop-in stays off disk images
         run: ./scripts/check-live-session-disk-gate.sh
+      - name: GLib unix-signal shim is staged everywhere
+        run: ./scripts/check-glib-unix-compat.sh
       - name: Copilot GUI install stays in both kickstarts
         run: |
           for f in kickstart/azurelinux-desktop-live.ks kiwi/azl-install.ks.in; do

@@ -21,6 +21,11 @@ intel-npu-firmware
 iwlbluetooth-firmware
 libgit2
 glib2
+# firewalld + PyGObject: the pair that broke in issue #91. The canary
+# probe in test-canary-container.sh asserts the GLib unix-signal shim
+# restores GLib.unix_signal_add and GLib.unix_signal_add_full.
+firewalld
+python3-gobject-base
 gtk4
 dconf
 gsettings-desktop-schemas
