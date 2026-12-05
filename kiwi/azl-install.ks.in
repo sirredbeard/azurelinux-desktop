@@ -138,6 +138,19 @@ if [ -d "$ASSETS" ]; then
         install -m 0644 "$ASSETS/systemd/journald.conf.d/50-azurelinux-desktop.conf" \
             /mnt/sysroot/etc/systemd/journald.conf.d/50-azurelinux-desktop.conf
     fi
+    # GLib unix-signal compat shim (issue #91), same file the live
+    # kickstart installs. The target python cannot run from this
+    # --nochroot %post, so stage into the Azure python purelib by
+    # glob and create site-packages where it is missing. The purelib
+    # path is verified in findings/firewalld-glib-unix-signal.md.
+    if [ -f "$ASSETS/python/sitecustomize.py" ]; then
+        for libdir in /mnt/sysroot/usr/local/lib/python3.*; do
+            [ -d "$libdir" ] || continue
+            install -d -m 0755 "$libdir/site-packages"
+            install -m 0644 "$ASSETS/python/sitecustomize.py" \
+                "$libdir/site-packages/sitecustomize.py"
+        done
+    fi
     if [ -f "$ASSETS/udev/60-azurelinux-desktop-iosched.rules" ]; then
         install -d -m 0755 /mnt/sysroot/etc/udev/rules.d
         install -m 0644 "$ASSETS/udev/60-azurelinux-desktop-iosched.rules" \

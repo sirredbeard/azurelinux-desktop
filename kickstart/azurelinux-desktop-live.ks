@@ -933,6 +933,17 @@ install -m 0644 "$ASSETS"/dconf/profile/user \
     /etc/dconf/profile/user
 dconf update || true
 
+# GLib unix-signal compat shim (issue #91). GLib 2.86 split the unix
+# APIs into GLibUnix, and the shipped PyGObject 3.54 does not
+# re-export them on GLib, so firewalld dies on
+# GLib.unix_signal_add_full. The shim restores the pre-split names at
+# Python startup. Remove it when the image's PyGObject reaches
+# 3.55.3. See findings/firewalld-glib-unix-signal.md.
+purelib="$(python3 -c 'import sysconfig; print(sysconfig.get_path("purelib"))')"
+mkdir -p "$purelib"
+install -m 0644 "$ASSETS"/python/sitecustomize.py \
+    "$purelib/sitecustomize.py"
+
 # GDM login-screen logo: same override as kiwi/azl-install.ks.in. Autologin
 # skips the greeter on live boots; logout and non-autologin disk boots still
 # use GDM. fedora-logos points org.gnome.login-screen logo at the Fedora

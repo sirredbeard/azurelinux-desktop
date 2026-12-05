@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# check-glib-unix-compat.sh
+#
+# Purpose: Fail if the GLib unix-signal compat shim (issue #91) is
+#   missing from any image path. GLib 2.86 split the unix APIs into
+#   GLibUnix, the shipped PyGObject 3.54 does not re-export them on
+#   GLib, and firewalld dies at startup on the missing
+#   GLib.unix_signal_add_full. assets/python/sitecustomize.py restores
+#   the pre-split names at Python startup. The live kickstart, the
+#   KIWI install template, and the canary image all have to stage it,
+#   and the canary has to carry the packages the runtime probe needs.
+#   See findings/firewalld-glib-unix-signal.md. Remove this check
+#   with the shim when the image's PyGObject reaches 3.55.3.
+# Usage:   ./scripts/check-glib-unix-compat.sh
+# Needs:   bash, grep
+# CI:      Yes. Packaging Checks workflow.
+
+set -euo pipefail
+
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+status=0
+
+fail() {
+    echo "error: $1" >&2
+    status=1
+}
+
+asset="assets/python/sitecustomize.py"
+
+# The shim itself, with the markers that make it the #91 shim.
+grep -q 'GLibUnix' "$asset" \
+    || fail "$asset does not reference GLibUnix"
+grep -q 'unix_signal_add_full' "$asset" \
+    || fail "$asset does not restore unix_signal_add_full"
+
+# Every image path stages it.
+grep -q 'python/sitecustomize.py' kickstart/azurelinux-desktop-live.ks \
+    || fail "kickstart/azurelinux-desktop-live.ks does not install the shim"
+grep -q 'python/sitecustomize.py' kiwi/azl-install.ks.in \
+    || fail "kiwi/azl-install.ks.in does not install the shim"
+grep -q 'python/sitecustomize.py' containers/canary/Dockerfile \
+    || fail "containers/canary/Dockerfile does not install the shim"
+
+# The canary carries the pair that broke, and the probe asserts the
+# restored names at runtime.
+grep -qx 'firewalld' assets/canary/pkglist.txt \
+    || fail "assets/canary/pkglist.txt does not list firewalld"
+grep -qx 'python3-gobject-base' assets/canary/pkglist.txt \
+    || fail "assets/canary/pkglist.txt does not list python3-gobject-base"
+grep -q 'unix_signal_add_full' scripts/test-canary-container.sh \
+    || fail "scripts/test-canary-container.sh does not probe unix_signal_add_full"
+
+if [ "$status" -eq 0 ]; then
+    echo "glib unix compat shim: ok"
+fi
+exit "$status"
