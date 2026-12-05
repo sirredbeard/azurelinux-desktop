@@ -43,7 +43,14 @@ Same policy for every package:
   * `tool-images` → **schedule only** (lorax/kiwi/kmods, 7-day skip). Focused
     manual ISO/VM runs skip this and pull existing GHCR tags.
   * `canary-containers` → only when canary flag is on (schedule always; manual default off)
-  * Schedule sets `force_canary=true`. Manual canary=true keeps the 7-day skip.
+  * Schedule and manual `canary=true` both set `force_canary=true`. The
+    test script comes from the checkout, so reusing a `canary:latest` up to
+    7 days old let the test check files the image never had. Release run
+    47558243755 (2026-12-05) failed on that skew:
+    ```
+    grep: /etc/udev/rules.d/99-azurelinux-desktop-usb-persist.rules: No such file or directory
+    ```
+    The weekly `containers.yml` schedule still uses the 7-day skip.
   * Manual default `kmods=false` / `canary=false`. Turn them on only when needed.
 * Age helper: `scripts/ghcr-image-age-days.sh` (rebuild if age >= 7 or missing)
 

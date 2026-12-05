@@ -215,8 +215,9 @@ jobs:
             kmods="${IN_KMODS:-false}"
             replace="${IN_REPLACE:-false}"
             upload_artifacts="${IN_UPLOAD_ARTIFACTS:-false}"
-            # Manual: honor canary flag but use 7-day skip inside containers.yml
-            force_canary=false
+            # Manual canary=true rebuilds too. The test script comes from this
+            # commit, so a reused image can be older than the checks it runs.
+            force_canary="$canary"
           fi
           disk=false
           if [ "$qcow2" = "true" ] || [ "$vhdx" = "true" ] || [ "$vdi" = "true" ] || [ "$vmdk" = "true" ]; then
@@ -459,7 +460,7 @@ jobs:
     with:
       targets: canary
       force: false
-      # Schedule forces a fresh canary; manual canary=true reuses if <7 days.
+      # Schedule and manual canary=true both force a fresh canary.
       force_canary: ${{ needs.plan.outputs.force_canary == 'true' }}
       run_canary_test: true
 
