@@ -156,6 +156,12 @@ if [ -d "$ASSETS" ]; then
         install -m 0644 "$ASSETS/udev/60-azurelinux-desktop-iosched.rules" \
             /mnt/sysroot/etc/udev/rules.d/60-azurelinux-desktop-iosched.rules
     fi
+    # USB persist across suspend (issue #89), same rule as the live image.
+    if [ -f "$ASSETS/udev/99-azurelinux-desktop-usb-persist.rules" ]; then
+        install -d -m 0755 /mnt/sysroot/etc/udev/rules.d
+        install -m 0644 "$ASSETS/udev/99-azurelinux-desktop-usb-persist.rules" \
+            /mnt/sysroot/etc/udev/rules.d/99-azurelinux-desktop-usb-persist.rules
+    fi
     # First-boot prepare: keep Plymouth up during SELinux relabel / disk grow.
     if [ -f "$ASSETS/bin/azl-first-boot-prepare" ]; then
         install -d -m 0755 /mnt/sysroot/usr/libexec/azurelinux-desktop \
@@ -580,15 +586,14 @@ install -m 0644 "$ASSETS"/polkit-1/rules.d/10-azurelinux-desktop-flatpak.rules \
 # writeup (autologin never provides a real password, so PAM never seeds
 # or unlocks a login keyring on its own - this races gnome-keyring-
 # daemon's own autostart entries and unlocks with a real empty string).
-AUTOLOGIN_PAM="/etc/pam.d/gdm-autologin"
-if [ -f "$AUTOLOGIN_PAM" ]; then
-    if ! grep -qP '^auth\s+optional\s+pam_gnome_keyring' "$AUTOLOGIN_PAM"; then
-        sed -i '/^auth.*pam_permit/i auth       optional    pam_gnome_keyring.so' "$AUTOLOGIN_PAM"
-    fi
-    if ! grep -q 'pam_gnome_keyring.*auto_start' "$AUTOLOGIN_PAM"; then
-        sed -i '/^session.*postlogin/i session    optional    pam_gnome_keyring.so auto_start' "$AUTOLOGIN_PAM"
-    fi
-fi
+# gdm ships its PAM files in /usr/lib/pam.d with the keyring lines
+# already in place, so there is nothing to edit here (issue #90).
+
+# gdm requires pam_oo7, which pulls oo7-daemon, so both Secret Service
+# providers are installed. Mask oo7's user service the same way the
+# live image does so gnome-keyring owns org.freedesktop.secrets
+# (issue #88). oo7-portal stays.
+systemctl --global mask oo7-daemon.service
 
 install -m 0755 "$ASSETS"/libexec/azl-keyring-empty-unlock \
     /usr/libexec/azl-keyring-empty-unlock
