@@ -41,6 +41,18 @@ grep -q 'python/sitecustomize.py' kiwi/azl-install.ks.in \
 grep -q 'python/sitecustomize.py' containers/canary/Dockerfile \
     || fail "containers/canary/Dockerfile does not install the shim"
 
+# firewalld runs as python3 -sP, and -s drops the /usr/local purelib
+# from sys.path. Every path has to use the system site-packages
+# (the rpm_prefix scheme), never the default purelib.
+for f in kickstart/azurelinux-desktop-live.ks kiwi/azl-install.ks.in \
+    containers/canary/Dockerfile; do
+    grep -q 'get_path("purelib", "rpm_prefix")' "$f" \
+        || fail "$f does not stage the shim into the rpm_prefix site-packages"
+    if grep -q -e 'get_path("purelib"))' -e '/usr/local/lib/python' "$f"; then
+        fail "$f stages the shim under /usr/local, which python3 -s skips"
+    fi
+done
+
 # The canary carries the pair that broke, and the probe asserts the
 # restored names at runtime.
 grep -qx 'firewalld' assets/canary/pkglist.txt \
@@ -49,6 +61,8 @@ grep -qx 'python3-gobject-base' assets/canary/pkglist.txt \
     || fail "assets/canary/pkglist.txt does not list python3-gobject-base"
 grep -q 'unix_signal_add_full' scripts/test-canary-container.sh \
     || fail "scripts/test-canary-container.sh does not probe unix_signal_add_full"
+grep -q "python3 -sP -c 'import gi" scripts/test-canary-container.sh \
+    || fail "scripts/test-canary-container.sh does not probe with firewalld's -sP flags"
 
 if [ "$status" -eq 0 ]; then
     echo "glib unix compat shim: ok"
