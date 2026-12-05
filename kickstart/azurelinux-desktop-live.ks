@@ -492,11 +492,14 @@ install -m 0644 /workspace/assets/desktop/dotnet.desktop /mnt/sysimage/usr/share
 install -m 0755 /workspace/assets/bluetooth/azurelinux-desktop-bt-usb-reset /mnt/sysimage/usr/libexec/azurelinux-desktop-bt-usb-reset
 install -m 0644 /workspace/assets/systemd/azurelinux-desktop-bt-recover.service /mnt/sysimage/usr/lib/systemd/system/azurelinux-desktop-bt-recover.service
 install -m 0644 /workspace/assets/systemd/azurelinux-desktop-bt-recover-late.service /mnt/sysimage/usr/lib/systemd/system/azurelinux-desktop-bt-recover-late.service
+install -m 0644 /workspace/assets/systemd/azl-keyring-empty-unlock.service /mnt/sysimage/usr/lib/systemd/user/azl-keyring-empty-unlock.service
 install -m 0644 /workspace/assets/systemd/80-azurelinux-desktop-pipewire.preset /mnt/sysimage/usr/lib/systemd/user-preset/80-azurelinux-desktop-pipewire.preset
 install -d -m 0755 /mnt/sysimage/etc/udev/rules.d
 install -m 0644 /workspace/assets/udev/80-azurelinux-desktop-bt-power.rules /mnt/sysimage/etc/udev/rules.d/80-azurelinux-desktop-bt-power.rules
 install -m 0644 /workspace/assets/udev/60-azurelinux-desktop-iosched.rules \
     /mnt/sysimage/etc/udev/rules.d/60-azurelinux-desktop-iosched.rules
+install -m 0644 /workspace/assets/udev/99-azurelinux-desktop-usb-persist.rules \
+    /mnt/sysimage/etc/udev/rules.d/99-azurelinux-desktop-usb-persist.rules
 install -d -m 0755 /mnt/sysimage/etc/systemd/journald.conf.d
 install -m 0644 /workspace/assets/systemd/journald.conf.d/50-azurelinux-desktop.conf \
     /mnt/sysimage/etc/systemd/journald.conf.d/50-azurelinux-desktop.conf
@@ -818,6 +821,15 @@ systemctl disable --now walinuxagent.service 2>/dev/null || true
 systemctl mask walinuxagent.service 2>/dev/null || true
 systemctl disable --now waagent.service 2>/dev/null || true
 systemctl mask waagent.service 2>/dev/null || true
+# Two Secret Service providers ship in this image (oo7-daemon via
+# dependencies, gnome-keyring by design) and they race for
+# org.freedesktop.secrets. When oo7 wins, its unlock prompt path is
+# broken - prompting fails with a D-Bus NameHasNoOwner error and apps
+# cannot store secrets at all. The desktop is built around gnome-keyring
+# (PAM modules, the empty-unlock helper), so mask oo7's user service for
+# all users and let gnome-keyring own the name deterministically.
+# oo7-portal stays: it is the portal backend, not the session service.
+systemctl --global mask oo7-daemon.service 2>/dev/null || true
 
 # Hypervisor guest agents (packages listed in %packages). Enable the
 # common QEMU/SPICE units; Hyper-V daemons udev-gate; open-vm-tools and
@@ -1235,15 +1247,12 @@ install -m 0644 "$ASSETS"/gdm/custom-live.conf \
 # (not a newline, which would make the password "\n" instead of "") is
 # read as a zero-length-but-non-NULL C string, which is exactly the ""
 # gkd_login_unlock() needs.
-AUTOLOGIN_PAM="/etc/pam.d/gdm-autologin"
-if [ -f "$AUTOLOGIN_PAM" ]; then
-    if ! grep -qP '^auth\s+optional\s+pam_gnome_keyring' "$AUTOLOGIN_PAM"; then
-        sed -i '/^auth.*pam_permit/i auth       optional    pam_gnome_keyring.so' "$AUTOLOGIN_PAM"
-    fi
-    if ! grep -q 'pam_gnome_keyring.*auto_start' "$AUTOLOGIN_PAM"; then
-        sed -i '/^session.*postlogin/i session    optional    pam_gnome_keyring.so auto_start' "$AUTOLOGIN_PAM"
-    fi
-fi
+# (An earlier version of this block also tried to sed pam_gnome_keyring
+# lines into /etc/pam.d/gdm-autologin. That file never exists in this
+# image - the vendor file is /usr/lib/pam.d/gdm-autologin, and it already
+# carries both the pam_gnome_keyring and pam_oo7 lines - so the guarded
+# edit could never fire. Removed; the unlock-with-"" helper below is
+# the mechanism that actually runs.)
 
 # First attempt at making the actual unlock-with-"" call was a systemd
 # --user drop-in on gnome-keyring-daemon.service - wrong target, verified
@@ -1277,6 +1286,16 @@ chmod 0755 /usr/libexec/azl-keyring-empty-unlock
 mkdir -p /etc/xdg/autostart
 install -m 0644 "$ASSETS"/xdg/autostart/azl-keyring-empty-unlock.desktop \
     /etc/xdg/autostart/azl-keyring-empty-unlock.desktop
+# GNOME 51's gnome-session warns that it "no longer manages session
+# services" for every X-GNOME-Autostart-Phase entry, this one included,
+# and in practice the helper does not reliably run from autostart alone
+# anymore: on first boot the login keyring was still missing minutes
+# into the session. Run the same helper from a systemd --user service
+# too, tied to the graphical session and conditioned on the liveuser
+# account; it is idempotent, so both paths firing is harmless.
+mkdir -p /etc/systemd/user/graphical-session.target.wants
+ln -sfn /usr/lib/systemd/user/azl-keyring-empty-unlock.service \
+    /etc/systemd/user/graphical-session.target.wants/azl-keyring-empty-unlock.service
 # Belt-and-suspenders: make sure there's no leftover keyring file with a
 # real (non-empty) password baked in from image-build time. In practice
 # liveuser doesn't exist yet at %post time (livesys-main creates it at
@@ -1300,6 +1319,12 @@ install -m 0644 "$ASSETS"/polkit-1/rules.d/49-azl-desktop-packagekit.rules \
 # for active local wheel sessions — see findings/flatpak-untrusted-non-gpg-remote.md.
 install -m 0644 "$ASSETS"/polkit-1/rules.d/10-azurelinux-desktop-flatpak.rules \
     /etc/polkit-1/rules.d/10-azurelinux-desktop-flatpak.rules
+# GNOME Settings' Remote Login (SSH) toggle: its polkit action defaults
+# to auth_admin_keep, which liveuser can never satisfy (password deleted
+# by design), so the toggle re-prompts forever. Allow the active local
+# wheel session, same as PackageKit/Flatpak above.
+install -m 0644 "$ASSETS"/polkit-1/rules.d/50-azl-desktop-remote-login.rules \
+    /etc/polkit-1/rules.d/50-azl-desktop-remote-login.rules
 
 # Standard livemedia-creator housekeeping (same as lorax's own
 # fedora-livemedia.ks %post) - tmpfs for /tmp, drop the machine-id/
