@@ -183,6 +183,7 @@ test -f /etc/systemd/journald.conf.d/50-azurelinux-desktop.conf
 grep -Fq 'SystemMaxUse=200M' /etc/systemd/journald.conf.d/50-azurelinux-desktop.conf
 test -f /etc/udev/rules.d/60-azurelinux-desktop-iosched.rules
 grep -Fq 'rotational' /etc/udev/rules.d/60-azurelinux-desktop-iosched.rules
+grep -Fq 'ATTR{power/persist}="1"' /etc/udev/rules.d/99-azurelinux-desktop-usb-persist.rules
 # Do not force-load HDA or btusb at boot (VM -ENODEV / ThinkPad HCI race).
 ! grep -qE '^[[:space:]]*snd-hda-intel[[:space:]]*$' /etc/modules-load.d/azurelinux-desktop-sound.conf
 ! grep -qE '^[[:space:]]*btusb[[:space:]]*$' /etc/modules-load.d/azurelinux-desktop-bluetooth.conf
