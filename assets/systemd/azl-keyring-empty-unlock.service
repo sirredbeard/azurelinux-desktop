@@ -1,0 +1,13 @@
+[Unit]
+Description=Create and unlock the empty-password login keyring
+After=graphical-session.target
+PartOf=graphical-session.target
+ConditionUser=liveuser
+
+[Service]
+Type=simple
+ExecStart=/usr/libexec/azl-keyring-empty-unlock
+RuntimeMaxSec=300
+
+[Install]
+WantedBy=graphical-session.target

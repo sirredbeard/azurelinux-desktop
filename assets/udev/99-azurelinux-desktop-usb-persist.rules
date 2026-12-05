@@ -1,0 +1,8 @@
+# The Azure Linux kernel does not set CONFIG_USB_DEFAULT_PERSIST
+# (Fedora sets it), so USB devices default to power/persist off and
+# do not survive a lost USB power session across suspend. Turn
+# persist on at add time for every device the kernel does not flag
+# with the avoid-reset quirk. Devices with that quirk cannot safely
+# be reset and keep the kernel default. Change events are left alone,
+# so a runtime opt-out stands until the device is re-enumerated.
+ACTION=="add", SUBSYSTEM=="usb", TEST=="power/persist", ATTR{avoid_reset_quirk}!="1", ATTR{power/persist}="1"

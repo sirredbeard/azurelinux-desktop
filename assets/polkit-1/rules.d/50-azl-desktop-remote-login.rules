@@ -1,0 +1,16 @@
+// Azure Linux Desktop: GNOME Settings' Remote Login (SSH) toggle calls
+// org.gnome.controlcenter.remote-login-helper, which defaults to
+// auth_admin_keep. liveuser's password is deleted by design (passwordless
+// sudo instead), so that prompt can never succeed and the toggle just
+// re-prompts forever. The wheel user already has passwordless sudo; let
+// the active local wheel session use the toggle (and the systemd1 actions
+// the helper action implies) without a password, same pattern as the
+// PackageKit and Flatpak rules.
+polkit.addRule(function(action, subject) {
+    if ((action.id == "org.gnome.controlcenter.remote-login-helper" ||
+         action.id == "org.freedesktop.systemd1.manage-units" ||
+         action.id == "org.freedesktop.systemd1.manage-unit-files") &&
+        subject.isInGroup("wheel") && subject.local && subject.active) {
+        return polkit.Result.YES;
+    }
+});

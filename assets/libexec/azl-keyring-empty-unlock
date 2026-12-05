@@ -41,9 +41,11 @@ while [ "$attempt" -lt 75 ]; do
         --control-directory="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/keyring" \
         >/dev/null 2>&1 || true
     locked="$(collection_locked)"
-    # No probe answer means no working Secret Service to verify
-    # against; the unlock call above is all that can be done.
-    [ -z "$locked" ] && exit 0
+    # No probe answer means the collection does not exist yet (the
+    # daemon is still settling, or the unlock above has not created
+    # it yet). Keep trying: the unlock call is what creates it once
+    # the daemon is ready. Only an unlocked collection ends the loop
+    # early.
     [ "$locked" = "false" ] && exit 0
     attempt=$((attempt + 1))
     sleep 2
