@@ -7,13 +7,15 @@ name: Packaging Checks
 # assertion in the live kickstart and the kiwi install template),
 # and the desktop kmod family lists (build script stages, publish
 # workflow matrix and validation set, and the conf-only sets,
-# checked by scripts/check-kmod-family-consistency.sh), and that no
+# checked by scripts/check-kmod-family-consistency.sh), that no
 # vendored RPM GPG key in assets/pki/rpm-gpg is expired (checked by
-# scripts/check-rpm-gpg-keys-not-expired.sh), and that the Synaptics
+# scripts/check-rpm-gpg-keys-not-expired.sh), that the Synaptics
 # InterTouch packaging chain (modprobe.d force, RMI F11/F12 build,
 # initramfs inclusion, depmod) stays intact (source-level, checked
 # by scripts/check-rmi-intertouch-chain.sh; the same script checks
-# built module trees where they exist).
+# built module trees where they exist), and that the live-session
+# dconf drop-in stays off disk images (checked by
+# scripts/check-live-session-disk-gate.sh).
 # Drift in any one reproduces a shipped defect: a split
 # version-locked family deadlocks dnf upgrade, a lost
 # --nosignature or a softened assertion ships an image with no
@@ -29,6 +31,8 @@ on:
       - 'assets/pki/**'
       - 'scripts/check-fedora-excludes-consistency.sh'
       - 'scripts/check-rpm-gpg-keys-not-expired.sh'
+      - 'scripts/check-live-session-disk-gate.sh'
+      - '.github/workflows/build-live-iso.yml'
       - 'scripts/build-desktop-kmods.sh'
       - 'scripts/check-kmod-family-consistency.sh'
       - 'scripts/check-rmi-intertouch-chain.sh'
@@ -42,6 +46,8 @@ on:
       - 'assets/pki/**'
       - 'scripts/check-fedora-excludes-consistency.sh'
       - 'scripts/check-rpm-gpg-keys-not-expired.sh'
+      - 'scripts/check-live-session-disk-gate.sh'
+      - '.github/workflows/build-live-iso.yml'
       - 'scripts/build-desktop-kmods.sh'
       - 'scripts/check-kmod-family-consistency.sh'
       - 'scripts/check-rmi-intertouch-chain.sh'
@@ -62,6 +68,8 @@ jobs:
         run: ./scripts/check-rmi-intertouch-chain.sh
       - name: RPM GPG keys are not expired
         run: ./scripts/check-rpm-gpg-keys-not-expired.sh
+      - name: Live-session drop-in stays off disk images
+        run: ./scripts/check-live-session-disk-gate.sh
       - name: Copilot GUI install stays in both kickstarts
         run: |
           for f in kickstart/azurelinux-desktop-live.ks kiwi/azl-install.ks.in; do
