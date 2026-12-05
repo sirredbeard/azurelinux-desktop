@@ -21,6 +21,7 @@ mkdir -p "$LOG_DIR"
 
 docker run --rm --user root \
     -v "$REPO_ROOT/scripts/test-canary-container.sh:/usr/local/bin/test-canary-container:ro" \
+    -v "$REPO_ROOT/scripts/test-glib-unix-signals.py:/usr/local/bin/test-glib-unix-signals.py:ro" \
     -v "$LOG_DIR:/logs" \
     "$IMAGE_REF" \
     /usr/local/bin/test-canary-container

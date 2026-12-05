@@ -10,59 +10,48 @@
 #   AttributeError: 'gi.repository.GLib' object has no attribute
 #   'unix_signal_add_full'
 #
-# This module runs at every Python startup (site.py imports
-# sitecustomize when it is on sys.path). It copies the missing
-# GLibUnix symbols into the GLib module under their pre-split names,
-# the same mapping upstream uses. It does nothing when the symbols
-# are already there. Remove this file when the image's PyGObject
-# reaches 3.55.3 or later. See findings/firewalld-glib-unix-signal.md.
+# Only load GLibUnix if firewalld's signal bindings are missing.
+# Older typelibs can expose the same enum through both namespaces.
+# See findings/firewalld-glib-unix-signal.md for the removal check.
 import warnings as _warnings
 
 
 def _azl_glib_unix_compat():
     try:
         import gi
-
-        gi.require_version("GLibUnix", "2.0")
-        from gi.repository import GLib, GLibUnix
-    except Exception:
+        from gi.repository import GLib
+    except ImportError:
         return
     with _warnings.catch_warnings():
-        _warnings.simplefilter("ignore")
+        _warnings.simplefilter("ignore", gi.PyGIDeprecationWarning)
+        if hasattr(GLib, "unix_signal_add") and hasattr(GLib, "unix_signal_add_full"):
+            return
+        try:
+            gi.require_version("GLibUnix", "2.0")
+            from gi.repository import GLibUnix
+        except (ValueError, ImportError):
+            return
         for attr in dir(GLibUnix):
             if attr.startswith("_"):
                 continue
-            try:
-                obj = getattr(GLibUnix, attr)
-            except Exception:
-                continue
-            wrapper = attr
-            symbol = None
-            try:
-                symbol = obj.get_symbol()
-            except Exception:
-                symbol = None
-            if symbol and symbol.startswith("g_unix_"):
-                wrapper = "unix_" + attr
-            elif attr[0].isupper():
+            if attr[0].isupper():
                 wrapper = "Unix" + attr
-            if hasattr(GLib, wrapper):
-                continue
-            try:
-                setattr(GLib, wrapper, obj)
-            except Exception:
-                pass
-        # g_unix_signal_add_full is annotated rename-to
-        # g_unix_signal_add in the C library, so the generic copy above
-        # restores unix_signal_add but not the _full name some callers
-        # use directly. Upstream exposes the same alias.
+                if not hasattr(GLib, wrapper):
+                    setattr(GLib, wrapper, getattr(GLibUnix, attr))
+            else:
+                obj = getattr(GLibUnix, attr)
+                get_symbol = getattr(obj, "get_symbol", None)
+                wrapper = (
+                    "unix_" + attr
+                    if get_symbol and get_symbol().startswith("g_unix_")
+                    else attr
+                )
+                if not hasattr(GLib, wrapper):
+                    setattr(GLib, wrapper, obj)
         if not hasattr(GLib, "unix_signal_add_full") and hasattr(
-            GLibUnix, "signal_add"
+            GLib, "unix_signal_add"
         ):
-            try:
-                GLib.unix_signal_add_full = GLibUnix.signal_add
-            except Exception:
-                pass
+            GLib.unix_signal_add_full = GLib.unix_signal_add
 
 
 _azl_glib_unix_compat()

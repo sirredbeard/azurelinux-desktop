@@ -434,6 +434,7 @@ jobs:
           docker run --rm \
             --user root \
             -v "$GITHUB_WORKSPACE/scripts/test-canary-container.sh:/usr/local/bin/test-canary-container:ro" \
+            -v "$GITHUB_WORKSPACE/scripts/test-glib-unix-signals.py:/usr/local/bin/test-glib-unix-signals.py:ro" \
             -v "$GITHUB_WORKSPACE/test-container-logs:/logs" \
             "ghcr.io/${{ github.repository }}/canary:latest" \
             /usr/local/bin/test-canary-container
