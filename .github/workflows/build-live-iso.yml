@@ -611,7 +611,7 @@ jobs:
           # same desktop defaults through the persistent system dconf database.
           cat > /etc/dconf/db/local.d/01-azl-desktop-favorites << 'DCONF'
           [org/gnome/shell]
-          favorite-apps=['com.github.sirredbeard.copilot-desktop-gtk.desktop', 'microsoft-edge-canary.desktop', 'code-insiders.desktop', 'org.azurelinux.PowerShell.desktop', 'GitHub Copilot.desktop', 'org.gnome.Nautilus.desktop']
+          favorite-apps=['com.github.sirredbeard.copilot-desktop-gtk.desktop', 'microsoft-edge-canary.desktop', 'com.microsoft.VSCodeInsiders.desktop', 'org.azurelinux.PowerShell.desktop', 'GitHub Copilot.desktop', 'org.gnome.Nautilus.desktop']
           welcome-dialog-last-shown-version='4294967295'
 
           [org/gnome/desktop/background]
