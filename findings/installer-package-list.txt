@@ -319,7 +319,7 @@ libreport-filesystem-2.17.15-12.azl4.noarch
 libreport-plugin-bugzilla-2.17.15-12.azl4.x86_64
 libreport-plugin-reportuploader-2.17.15-12.azl4.x86_64
 libreport-web-2.17.15-12.azl4.x86_64
-librsvg2-2.61.4-2.azl4.x86_64
+librsvg2-2.61.5-2.azl4.x86_64
 libseccomp-2.6.0-7.azl4.x86_64
 libselinux-3.9-8.azl4.x86_64
 libselinux-utils-3.9-8.azl4.x86_64
@@ -510,7 +510,7 @@ virt-what-1.27-7.azl4.x86_64
 volume_key-libs-0.3.12-31.azl4.x86_64
 which-2.23-6.azl4.x86_64
 xdg-dbus-proxy-0.1.9-2.azl4.x86_64
-xfsprogs-6.15.0-8.azl4.x86_64
+xfsprogs-6.15.0-9.azl4.x86_64
 xkeyboard-config-2.46-1.azl4.noarch
 xml-common-0.6.3-70.azl4.noarch
 xmlrpc-c-1.60.04-7.azl4.x86_64
