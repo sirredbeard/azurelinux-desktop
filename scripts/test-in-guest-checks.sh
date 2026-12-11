@@ -62,6 +62,36 @@ wait_for_gdm() {
     return 1
 }
 
+check_dconf_favorites() {
+    python3 - <<'PY'
+import ast
+from pathlib import Path
+
+defaults = Path("/etc/dconf/db/local.d/00-azl-desktop-defaults")
+line = next(
+    (line for line in defaults.read_text().splitlines()
+     if line.startswith("favorite-apps=")),
+    None,
+)
+if line is None:
+    raise SystemExit("favorite-apps is missing from the system dconf defaults")
+
+favorites = ast.literal_eval(line.split("=", 1)[1])
+desktop_dirs = (
+    Path("/usr/share/applications"),
+    Path("/var/lib/flatpak/exports/share/applications"),
+)
+missing = [
+    desktop_id for desktop_id in favorites
+    if not any((directory / desktop_id).is_file() for directory in desktop_dirs)
+]
+if missing:
+    raise SystemExit("favorite desktop files are missing: " + ", ".join(missing))
+
+print(f"all {len(favorites)} dock favorites have installed desktop files")
+PY
+}
+
 run_dnf_retry() {
     local attempt
     local output
@@ -134,6 +164,7 @@ select_install_candidate() {
 
 log 'beginning first-boot guest checks'
 wait_for_gdm || fail 'gdm.service never became active'
+check_dconf_favorites || fail 'one or more GNOME dock favorites are missing'
 wait_for_repo_access || fail 'dnf never reached a usable repo state'
 
 log 'running dnf -y --best upgrade with lock retry'
