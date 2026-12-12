@@ -102,7 +102,7 @@ cirrus-audio-firmware-20261019-6.azl4.noarch
 cjson-1.7.19-2.fc45.x86_64
 cloud-utils-growpart-0.33-14.azl4.noarch
 cmark-lib-0.31.1-4.fc45.x86_64
-code-insiders-1.151.0-1796881347.el8.x86_64
+code-insiders-1.151.0-1797003140.el8.x86_64
 codec2-1.2.0-10.azl4.x86_64
 color-filesystem-1-39.azl4.noarch
 colord-1.4.8-5.azl4.x86_64
@@ -231,7 +231,7 @@ gettext-0.25.1-5.azl4.x86_64
 gettext-envsubst-0.25.1-5.azl4.x86_64
 gettext-libs-0.25.1-5.azl4.x86_64
 gettext-runtime-0.25.1-5.azl4.x86_64
-gh-2.106.1-1.x86_64
+gh-2.107.0-1.x86_64
 giflib-5.2.2-14.azl4.x86_64
 git-2.56.1-6.azl4.x86_64
 git-core-2.56.1-6.azl4.x86_64
@@ -240,7 +240,7 @@ github-1.7.0-1.x86_64
 github-desktop-3.4.12.linux1-1.x86_64
 gjs-1.90.2-1.fc45.x86_64
 glib-networking-2.80.1-8.azl4.x86_64
-glib2-2.90.1-1.fc45.x86_64
+glib2-2.90.2-1.fc45.x86_64
 glibc-2.44-2.fc45.x86_64
 glibc-all-langpacks-2.44-2.fc45.x86_64
 glibc-common-2.44-2.fc45.x86_64
@@ -277,8 +277,8 @@ gnome-screenshot-41.0-14.fc45.x86_64
 gnome-session-51.0-1.fc45.x86_64
 gnome-session-wayland-session-51.0-1.fc45.x86_64
 gnome-settings-daemon-51.1-2.fc45.x86_64
-gnome-shell-51.1-1.fc45.x86_64
-gnome-shell-common-51.1-1.fc45.noarch
+gnome-shell-51.2-1.fc45.x86_64
+gnome-shell-common-51.2-1.fc45.noarch
 gnome-software-51.1-2.fc45.x86_64
 gnome-software-fedora-langpacks-51.1-2.fc45.x86_64
 gnome-system-monitor-51.1-1.fc45.x86_64
@@ -339,7 +339,7 @@ gstreamer1-plugins-bad-free-1.28.9-1.fc45.x86_64
 gstreamer1-plugins-bad-free-libs-1.28.9-1.fc45.x86_64
 gstreamer1-plugins-bad-freeworld-1.28.9-1.fc45.x86_64
 gstreamer1-plugins-base-1.28.9-1.fc45.x86_64
-gstreamer1-plugins-good-1.28.9-1.fc45.x86_64
+gstreamer1-plugins-good-1.28.9-2.fc45.x86_64
 gstreamer1-plugins-ugly-1.28.9-1.fc45.x86_64
 gstreamer1-plugins-ugly-free-1.28.9-1.fc45.x86_64
 gtk-update-icon-cache-3.24.52-7.fc45.x86_64
@@ -633,8 +633,8 @@ libpkgconf-2.3.0-6.azl4.x86_64
 libplacebo-7.360.1-4.fc45.x86_64
 libplist-2.7.0-4.fc45.x86_64
 libpng-1.6.59-8.azl4.x86_64
-libportal-0.11.0-1.fc45.x86_64
-libportal-gtk4-0.11.0-1.fc45.x86_64
+libportal-0.11.0-2.fc45.x86_64
+libportal-gtk4-0.11.0-2.fc45.x86_64
 libproxy-0.5.12-4.azl4.x86_64
 libpsl-0.23.1-1.fc45.x86_64
 libpwquality-1.4.5-18.azl4.x86_64
@@ -762,7 +762,7 @@ mesa-libGLU-9.0.3-10.azl4.x86_64
 mesa-libgbm-26.2.8-1.fc45.x86_64
 mesa-vulkan-drivers-26.2.8-1.fc45.x86_64
 microcode_ctl-2.1-71.1.azl4.x86_64
-microsoft-edge-canary-161.0.4457.0-1.x86_64
+microsoft-edge-canary-161.0.4459.0-1.x86_64
 mkpasswd-5.6.6-4.azl4.x86_64
 mobile-broadband-provider-info-20240407-7.fc45.noarch
 mokutil-0.7.2-5.azl4.x86_64
@@ -778,8 +778,8 @@ mutter-51.2-1.fc45.x86_64
 mutter-common-51.2-1.fc45.noarch
 nano-9.2-1.fc45.x86_64
 nano-default-editor-9.2-1.fc45.noarch
-nautilus-51.1-2.fc45.x86_64
-nautilus-extensions-51.1-2.fc45.x86_64
+nautilus-51.2-3.fc45.x86_64
+nautilus-extensions-51.2-3.fc45.x86_64
 ncurses-6.5-7.20250614.azl4.x86_64
 ncurses-base-6.5-7.20250614.azl4.noarch
 ncurses-libs-6.5-7.20250614.azl4.x86_64
@@ -834,7 +834,7 @@ p11-kit-trust-0.26.6-1.fc45.x86_64
 pam-1.7.1-12.azl4.x86_64
 pam-libs-1.7.1-12.azl4.x86_64
 pam_oo7-0.7.3-4.fc45.x86_64
-pango-1.58.2-1.fc45.x86_64
+pango-1.58.3-1.fc45.x86_64
 pangomm2.48-2.56.2-3.fc45.x86_64
 papers-51.1-1.fc45.x86_64
 papers-libs-51.1-1.fc45.x86_64
