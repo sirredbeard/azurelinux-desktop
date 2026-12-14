@@ -1120,7 +1120,8 @@ install -m 0644 "$ASSETS"/xdg/mimeapps.list \
 # fighting it with a second override file. Desktop IDs confirmed against
 # the actual installed .desktop files:
 # com.github.sirredbeard.copilot-desktop-gtk.desktop (Microsoft Copilot
-# Flatpak, far left), microsoft-edge-canary.desktop, code-insiders.desktop,
+# Flatpak, far left), microsoft-edge-canary.desktop,
+# com.microsoft.VSCodeInsiders.desktop,
 # org.azurelinux.PowerShell.desktop (our own launcher, see assets/desktop/),
 # "GitHub Copilot.desktop" (the Tauri GitHub Copilot app really does ship
 # it with a literal space in the filename/ID), and org.gnome.Nautilus.desktop.
@@ -1150,7 +1151,7 @@ install -m 0644 "$ASSETS"/xdg/mimeapps.list \
 # so the favorite-apps override, welcome-dialog suppression, and branding
 # copy always run regardless of whether that one file exists this boot.
 if [ -f /usr/libexec/livesys/sessions.d/livesys-gnome ]; then
-    sed -i "s|^favorite-apps=.*|favorite-apps=['com.github.sirredbeard.copilot-desktop-gtk.desktop', 'microsoft-edge-canary.desktop', 'code-insiders.desktop', 'org.azurelinux.PowerShell.desktop', 'GitHub Copilot.desktop', 'org.gnome.Nautilus.desktop']|" \
+    sed -i "s|^favorite-apps=.*|favorite-apps=['com.github.sirredbeard.copilot-desktop-gtk.desktop', 'microsoft-edge-canary.desktop', 'com.microsoft.VSCodeInsiders.desktop', 'org.azurelinux.PowerShell.desktop', 'GitHub Copilot.desktop', 'org.gnome.Nautilus.desktop']|" \
         /usr/libexec/livesys/sessions.d/livesys-gnome
 fi
 

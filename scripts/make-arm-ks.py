@@ -85,7 +85,7 @@ src = src.replace('edge-arm-bridge\nchromium\nqcom-firmware',
 # Chromium entry, and Files. Edge (microsoft-edge-fex.desktop) and the
 # bridge configurator stay in the app grid, out of the dock.
 ARM_FAVORITES = "['com.github.sirredbeard.copilot-desktop-gtk.desktop', 'chromium-edge-synced.desktop', 'org.gnome.Nautilus.desktop']"
-OLD_FAVORITES = "['com.github.sirredbeard.copilot-desktop-gtk.desktop', 'microsoft-edge-canary.desktop', 'code-insiders.desktop', 'org.azurelinux.PowerShell.desktop', 'GitHub Copilot.desktop', 'org.gnome.Nautilus.desktop']"
+OLD_FAVORITES = "['com.github.sirredbeard.copilot-desktop-gtk.desktop', 'microsoft-edge-canary.desktop', 'com.microsoft.VSCodeInsiders.desktop', 'org.azurelinux.PowerShell.desktop', 'GitHub Copilot.desktop', 'org.gnome.Nautilus.desktop']"
 assert OLD_FAVORITES in src, 'favorites list not found in kickstart'
 src = src.replace(OLD_FAVORITES, ARM_FAVORITES)
 # The installed-system dconf defaults get the same list: rewrite the
