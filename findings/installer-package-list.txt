@@ -483,7 +483,7 @@ shim-x64-16.1-8.azl4.x86_64
 smartmontools-7.5-13.azl4.x86_64
 smartmontools-selinux-7.5-13.azl4.noarch
 source-highlight-3.1.9-28.azl4.x86_64
-sqlite-libs-3.50.2-7.azl4.x86_64
+sqlite-libs-3.50.2-9.azl4.x86_64
 systemd-258.11-6.azl4.x86_64
 systemd-libs-258.11-6.azl4.x86_64
 systemd-networkd-258.11-6.azl4.x86_64
