@@ -102,7 +102,7 @@ cirrus-audio-firmware-20261019-6.azl4.noarch
 cjson-1.7.19-2.fc45.x86_64
 cloud-utils-growpart-0.33-14.azl4.noarch
 cmark-lib-0.31.1-4.fc45.x86_64
-code-insiders-1.152.0-1797363583.el8.x86_64
+code-insiders-1.152.0-1797442792.el8.x86_64
 codec2-1.2.0-10.azl4.x86_64
 color-filesystem-1-39.azl4.noarch
 colord-1.4.8-5.azl4.x86_64
@@ -162,7 +162,7 @@ elfutils-debuginfod-client-0.197-1.fc45.x86_64
 elfutils-libelf-0.197-1.fc45.x86_64
 elfutils-libs-0.197-1.fc45.x86_64
 emacs-filesystem-30.0-8.azl4.noarch
-enchant2-2.8.21-7.azl4.x86_64
+enchant2-2.8.22-1.fc45.x86_64
 epiphany-runtime-51.3-1.fc45.x86_64
 ethtool-7.2-1.fc45.x86_64
 evolution-3.62.2-1.fc45.x86_64
@@ -231,7 +231,7 @@ gettext-0.25.1-5.azl4.x86_64
 gettext-envsubst-0.25.1-5.azl4.x86_64
 gettext-libs-0.25.1-5.azl4.x86_64
 gettext-runtime-0.25.1-5.azl4.x86_64
-gh-2.107.0-1.x86_64
+gh-2.108.0-1.x86_64
 giflib-5.2.2-14.azl4.x86_64
 git-2.56.1-6.azl4.x86_64
 git-core-2.56.1-6.azl4.x86_64
@@ -663,7 +663,7 @@ libsmbclient-4.23.13-3.azl4.x86_64
 libsndfile-1.2.2-14.azl4.x86_64
 libsodium-1.0.22-6.azl4.x86_64
 libsolv-0.7.41-1.fc45.x86_64
-libsoup3-3.8.1-1.fc45.x86_64
+libsoup3-3.8.2-2.fc45.x86_64
 libspelling-0.4.10-3.fc45.x86_64
 libsrtp-2.6.0-6.azl4.x86_64
 libss-1.47.4-2.fc45.x86_64
@@ -762,7 +762,7 @@ mesa-libGLU-9.0.3-10.azl4.x86_64
 mesa-libgbm-26.3.2-2.fc45.x86_64
 mesa-vulkan-drivers-26.3.2-2.fc45.x86_64
 microcode_ctl-2.1-71.1.azl4.x86_64
-microsoft-edge-canary-161.0.4467.0-1.x86_64
+microsoft-edge-canary-161.0.4469.0-1.x86_64
 mkpasswd-5.6.6-4.azl4.x86_64
 mobile-broadband-provider-info-20240407-7.fc45.noarch
 mokutil-0.7.2-5.azl4.x86_64
@@ -1003,8 +1003,8 @@ samba-common-libs-4.23.13-3.azl4.x86_64
 sdbus-cpp-2.1.0-6.azl4.x86_64
 sdl2-compat-2.32.76-1.fc45.x86_64
 sed-4.9-9.azl4.x86_64
-selinux-policy-45.28-1.fc45.noarch
-selinux-policy-targeted-45.28-1.fc45.noarch
+selinux-policy-45.33-1.fc45.noarch
+selinux-policy-targeted-45.33-1.fc45.noarch
 serd-0.32.10-2.fc45.x86_64
 setup-2.15.0-29.azl4.noarch
 setxkbmap-1.3.4-9.azl4.x86_64
@@ -1069,8 +1069,8 @@ udisks2-2.11.2-5.azl4.x86_64
 unbound-anchor-1.26.3-1.azl4.x86_64
 unbound-libs-1.26.3-1.azl4.x86_64
 unzip-6.0-70.azl4.x86_64
-upower-1.91.5-1.fc45.x86_64
-upower-libs-1.91.5-1.fc45.x86_64
+upower-1.91.6-1.fc45.x86_64
+upower-libs-1.91.6-1.fc45.x86_64
 uriparser-1.0.3-1.fc45.x86_64
 urw-base35-d050000l-fonts-20200910-29.fc45.noarch
 urw-base35-fonts-common-20200910-29.fc45.noarch
@@ -1088,8 +1088,8 @@ virtualbox-guest-additions-7.2.22-1.fc45.x86_64
 vmaf-models-3.2.1-1.fc45.noarch
 vo-amrwbenc-0.1.3-26.azl4.x86_64
 volume_key-libs-0.3.12-31.azl4.x86_64
-vte-profile-0.84.1-1.fc45.x86_64
-vte291-0.84.1-1.fc45.x86_64
+vte-profile-0.84.3-1.fc45.x86_64
+vte291-0.84.3-1.fc45.x86_64
 vulkan-loader-1.4.341.0-4.azl4.x86_64
 vvdec-libs-3.3.0-4.fc45.x86_64
 vvenc-libs-1.14.0-1.fc45.x86_64
