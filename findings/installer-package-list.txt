@@ -86,12 +86,12 @@ curl-8.15.0-18.azl4.x86_64
 cxl-libs-85-5.azl4.x86_64
 cyrus-sasl-lib-2.1.28-36.azl4.x86_64
 daxctl-libs-85-5.azl4.x86_64
-dbus-1.16.2-2.azl4.x86_64
+dbus-1.16.4-3.azl4.x86_64
 dbus-broker-37-5.azl4.x86_64
-dbus-common-1.16.2-2.azl4.noarch
-dbus-daemon-1.16.2-2.azl4.x86_64
-dbus-libs-1.16.2-2.azl4.x86_64
-dbus-tools-1.16.2-2.azl4.x86_64
+dbus-common-1.16.4-3.azl4.noarch
+dbus-daemon-1.16.4-3.azl4.x86_64
+dbus-libs-1.16.4-3.azl4.x86_64
+dbus-tools-1.16.4-3.azl4.x86_64
 dconf-0.49.0-6.azl4.x86_64
 default-fonts-core-sans-4.2-8.azl4.noarch
 device-mapper-1.02.208-5.azl4.x86_64
@@ -221,7 +221,7 @@ kexec-tools-2.0.32-4.azl4.x86_64
 keyutils-libs-1.6.3-6.azl4.x86_64
 kmod-34.2-5.azl4.x86_64
 kmod-libs-34.2-5.azl4.x86_64
-krb5-libs-1.22.3-2.azl4.x86_64
+krb5-libs-1.22.4-1.azl4.x86_64
 langtable-0.0.71-2.azl4.noarch
 lcms2-2.16-9.azl4.x86_64
 libX11-1.8.14-1.azl4.x86_64
@@ -378,9 +378,9 @@ nss-softokn-3.133.0-1.azl4.x86_64
 nss-softokn-freebl-3.133.0-1.azl4.x86_64
 nss-sysinit-3.133.0-1.azl4.x86_64
 nss-util-3.133.0-1.azl4.x86_64
-ntfs-3g-2026.2.25-6.azl4.x86_64
-ntfs-3g-libs-2026.2.25-6.azl4.x86_64
-ntfsprogs-2026.2.25-6.azl4.x86_64
+ntfs-3g-2026.2.25-7.azl4.x86_64
+ntfs-3g-libs-2026.2.25-7.azl4.x86_64
+ntfsprogs-2026.2.25-7.azl4.x86_64
 numactl-libs-2.0.19-6.azl4.x86_64
 oniguruma-6.9.10-3.azl4.x86_64
 openldap-2.6.14-5.azl4.x86_64
@@ -415,7 +415,7 @@ procps-ng-4.0.4-7.azl4.1.x86_64
 psmisc-23.7-9.azl4.x86_64
 publicsuffix-list-dafsa-20260116-4.azl4.noarch
 python-pip-wheel-25.1.1-23.azl4.noarch
-python3-3.14.10-7.azl4.x86_64
+python3-3.14.11-9.azl4.x86_64
 python3-audit-4.2.1-5.azl4.x86_64
 python3-blivet-3.12.1-10.azl4.noarch
 python3-blockdev-3.4.0-4.azl4.x86_64
@@ -439,7 +439,7 @@ python3-libdnf-0.75.0-4.azl4.x86_64
 python3-libdnf5-5.2.18.0-13.azl4.x86_64
 python3-libmount-2.41.6-2.azl4.x86_64
 python3-libreport-2.17.15-12.azl4.x86_64
-python3-libs-3.14.10-7.azl4.x86_64
+python3-libs-3.14.11-9.azl4.x86_64
 python3-libselinux-3.9-8.azl4.x86_64
 python3-libsemanage-3.9-7.azl4.x86_64
 python3-linux-procfs-0.7.4-7.azl4.noarch
