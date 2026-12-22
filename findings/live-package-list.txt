@@ -123,7 +123,7 @@ cryptsetup-libs-2.8.7-2.azl4.x86_64
 cups-filesystem-2.4.21-8.azl4.noarch
 cups-libs-2.4.21-8.azl4.x86_64
 cups-pk-helper-0.2.7-14.fc45.x86_64
-curl-8.15.0-18.azl4.x86_64
+curl-8.15.0-20.azl4.x86_64
 cyrus-sasl-lib-2.1.28-36.azl4.x86_64
 dbus-1.16.4-3.azl4.x86_64
 dbus-broker-37-5.azl4.x86_64
@@ -516,7 +516,7 @@ libchromaprint-1.6.1-2.fc45.x86_64
 libcloudproviders-0.3.6-5.azl4.x86_64
 libcom_err-1.47.4-2.fc45.x86_64
 libcue-2.4.4-1.fc45.x86_64
-libcurl-8.15.0-18.azl4.x86_64
+libcurl-8.15.0-20.azl4.x86_64
 libdaemon-0.14-35.azl4.x86_64
 libdatrie-0.2.13-16.azl4.x86_64
 libdav1d-1.5.5-1.fc45.x86_64
@@ -762,7 +762,7 @@ mesa-libGLU-9.0.3-10.azl4.x86_64
 mesa-libgbm-26.3.2-2.fc45.x86_64
 mesa-vulkan-drivers-26.3.2-2.fc45.x86_64
 microcode_ctl-2.1-71.1.azl4.x86_64
-microsoft-edge-canary-162.0.4473.0-1.x86_64
+microsoft-edge-canary-162.0.4479.0-1.x86_64
 mkpasswd-5.6.6-4.azl4.x86_64
 mobile-broadband-provider-info-20240407-7.fc45.noarch
 mokutil-0.7.2-5.azl4.x86_64
