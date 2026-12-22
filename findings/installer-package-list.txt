@@ -82,7 +82,7 @@ crypto-policies-20251125-1.git63291f8.azl4.noarch
 crypto-policies-scripts-20251125-1.git63291f8.azl4.noarch
 cryptsetup-libs-2.8.7-2.azl4.x86_64
 ctags-6.2.1-4.azl4.x86_64
-curl-8.15.0-18.azl4.x86_64
+curl-8.15.0-20.azl4.x86_64
 cxl-libs-85-5.azl4.x86_64
 cyrus-sasl-lib-2.1.28-36.azl4.x86_64
 daxctl-libs-85-5.azl4.x86_64
@@ -264,7 +264,7 @@ libcap-2.76-9.azl4.x86_64
 libcap-ng-0.9.6-5.azl4.x86_64
 libcom_err-1.47.4-2.fc45.x86_64
 libcomps-0.1.23-5.azl4.x86_64
-libcurl-8.15.0-18.azl4.x86_64
+libcurl-8.15.0-20.azl4.x86_64
 libdaemon-0.14-35.azl4.x86_64
 libdatrie-0.2.13-16.azl4.x86_64
 libdnf-0.75.0-4.azl4.x86_64
