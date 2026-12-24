@@ -146,10 +146,10 @@ gettext-envsubst-0.25.1-5.azl4.x86_64
 gettext-libs-0.25.1-5.azl4.x86_64
 gettext-runtime-0.25.1-5.azl4.x86_64
 glib2-2.86.5-8.azl4.x86_64
-glibc-2.42-18.azl4.x86_64
-glibc-common-2.42-18.azl4.x86_64
-glibc-langpack-en-2.42-18.azl4.x86_64
-glibc-minimal-langpack-2.42-18.azl4.x86_64
+glibc-2.42-19.azl4.x86_64
+glibc-common-2.42-19.azl4.x86_64
+glibc-langpack-en-2.42-19.azl4.x86_64
+glibc-minimal-langpack-2.42-19.azl4.x86_64
 glycin-libs-2.0.8-9.azl4.x86_64
 glycin-loaders-2.0.8-9.azl4.x86_64
 gmp-6.3.0-7.azl4.x86_64
@@ -504,8 +504,8 @@ udisks2-iscsi-2.11.2-5.azl4.x86_64
 userspace-rcu-0.15.3-5.azl4.x86_64
 util-linux-2.41.6-2.azl4.x86_64
 util-linux-core-2.41.6-2.azl4.x86_64
-vim-data-9.2.1129-6.azl4.noarch
-vim-minimal-9.2.1129-6.azl4.x86_64
+vim-data-9.2.1393-8.azl4.noarch
+vim-minimal-9.2.1393-8.azl4.x86_64
 virt-what-1.27-7.azl4.x86_64
 volume_key-libs-0.3.12-31.azl4.x86_64
 which-2.23-6.azl4.x86_64
