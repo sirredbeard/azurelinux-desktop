@@ -233,9 +233,9 @@ gettext-libs-0.25.1-5.azl4.x86_64
 gettext-runtime-0.25.1-5.azl4.x86_64
 gh-2.108.0-1.x86_64
 giflib-5.2.2-14.azl4.x86_64
-git-2.56.1-6.azl4.x86_64
-git-core-2.56.1-6.azl4.x86_64
-git-core-doc-2.56.1-6.azl4.noarch
+git-2.98.0-1.fc45.x86_64
+git-core-2.98.0-1.fc45.x86_64
+git-core-doc-2.98.0-1.fc45.noarch
 github-1.8.0-1.x86_64
 github-desktop-3.4.12.linux1-1.x86_64
 gjs-1.90.2-1.fc45.x86_64
@@ -764,7 +764,7 @@ mesa-libGLU-9.0.3-10.azl4.x86_64
 mesa-libgbm-26.3.2-2.fc45.x86_64
 mesa-vulkan-drivers-26.3.2-2.fc45.x86_64
 microcode_ctl-2.1-71.1.azl4.x86_64
-microsoft-edge-canary-162.0.4482.0-1.x86_64
+microsoft-edge-canary-162.0.4484.0-1.x86_64
 mkpasswd-5.6.6-4.azl4.x86_64
 mobile-broadband-provider-info-20240407-7.fc45.noarch
 mokutil-0.7.2-5.azl4.x86_64
@@ -871,7 +871,7 @@ perl-File-stat-1.14-530.azl4.noarch
 perl-FileHandle-2.05-530.azl4.noarch
 perl-Getopt-Long-2.58-523.azl4.noarch
 perl-Getopt-Std-1.14-530.azl4.noarch
-perl-Git-2.56.1-6.azl4.noarch
+perl-Git-2.98.0-1.fc45.noarch
 perl-HTTP-Tiny-0.096-528.fc45.noarch
 perl-IO-1.55-530.azl4.x86_64
 perl-IO-Socket-IP-0.43-524.azl4.noarch
