@@ -829,7 +829,7 @@ orc-0.4.41-5.azl4.x86_64
 os-prober-1.81-13.azl4.x86_64
 osinfo-db-20251212-5.azl4.noarch
 osinfo-db-tools-1.12.0-8.azl4.x86_64
-ostree-libs-2026.4-1.fc45.x86_64
+ostree-libs-2026.8-1.fc45.x86_64
 p11-kit-0.26.6-1.fc45.x86_64
 p11-kit-server-0.26.6-1.fc45.x86_64
 p11-kit-trust-0.26.6-1.fc45.x86_64
