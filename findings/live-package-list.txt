@@ -764,7 +764,7 @@ mesa-libGLU-9.0.3-10.azl4.x86_64
 mesa-libgbm-26.3.3-1.fc45.x86_64
 mesa-vulkan-drivers-26.3.3-1.fc45.x86_64
 microcode_ctl-2.1-71.1.azl4.x86_64
-microsoft-edge-canary-162.0.4497.0-1.x86_64
+microsoft-edge-canary-162.0.4499.0-1.x86_64
 mkpasswd-5.6.6-4.azl4.x86_64
 mobile-broadband-provider-info-20240407-7.fc45.noarch
 mokutil-0.7.2-5.azl4.x86_64
