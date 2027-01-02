@@ -162,7 +162,7 @@ elfutils-debuginfod-client-0.197-1.fc45.x86_64
 elfutils-libelf-0.197-1.fc45.x86_64
 elfutils-libs-0.197-1.fc45.x86_64
 emacs-filesystem-30.0-8.azl4.noarch
-enchant2-2.8.22-1.fc45.x86_64
+enchant2-2.8.23-1.fc45.x86_64
 epiphany-runtime-51.3-1.fc45.x86_64
 ethtool-7.2-1.fc45.x86_64
 evolution-3.62.2-1.fc45.x86_64
